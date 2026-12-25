@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -21,7 +22,17 @@ jobs:
       - run: ruff check .
       - run: pytest
 
-  drill:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt -r requirements-dev.txt
+
+  lab:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,6 +40,8 @@ jobs:
       - run: cp .env.example .env
       - run: docker compose up -d --build --wait
       - run: sleep 25
+      - run: python3 scripts/security_check.py
+      - run: python3 scripts/backup.py save
       - run: python3 scripts/drill.py
       - if: failure()
         run: docker compose logs --tail 60
