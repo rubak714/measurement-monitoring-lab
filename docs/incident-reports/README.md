@@ -11,10 +11,11 @@ wrote the reports from the stored data and logs.
 | [Two thermometers disagree](02-temperature-drift.md) | the damage begins before the alarm |
 | [Three instruments go dark](03-gateway-down.md) | look for what the victims share |
 
-**A real defect** in the code of this project:
+**Real defects** in the code of this project:
 
 | Report | What it teaches |
 |---|---|
 | [One bad message stops the monitor](04-bad-message-crash.md) | check data at the door |
+| [The test that passed by luck](05-the-lucky-test.md) | only the last one in the chain can confirm an arrival |
 
 Use the [empty form](template.md) for new ones.
