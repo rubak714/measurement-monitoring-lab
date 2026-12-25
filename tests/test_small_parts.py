@@ -1,11 +1,14 @@
 """Tests written by Claude (AI). Idea and direction: Rubaiya."""
 
+import os
 import re
+import time
 from pathlib import Path
 
 import pytest
 
 from measurelab.config import load_register, read_faults, write_faults
+from measurelab.health import alive, is_healthy
 from measurelab.uncertainty import uncertainty_budget
 from scripts.drill import summary_table
 
@@ -43,6 +46,16 @@ def test_register_mistakes_are_refused(tmp_path, old, new, message):
     broken.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         load_register(broken)
+
+
+def test_service_is_healthy_only_while_it_works(tmp_path):
+    sign = tmp_path / "alive"
+    assert not is_healthy(sign)
+    alive(sign)
+    assert is_healthy(sign)
+    long_ago = time.time() - 60
+    os.utime(sign, (long_ago, long_ago))
+    assert not is_healthy(sign)
 
 
 def test_links_in_the_documents_work():

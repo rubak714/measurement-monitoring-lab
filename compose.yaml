@@ -9,6 +9,11 @@ x-python: &python
   build: .
   image: measurement-lab
   init: true
+  healthcheck:
+    test: python -m measurelab.health
+    interval: 5s
+    retries: 3
+    start_period: 30s
   restart: unless-stopped
 
 services:
@@ -46,6 +51,10 @@ services:
       - ./infrastructure/mosquitto:/config:ro
       - broker-data:/mosquitto/data
     networks: [it]
+    healthcheck:
+      test: nc -z 127.0.0.1 1883
+      interval: 5s
+      retries: 3
 
   db:
     image: postgres:17-alpine
@@ -81,6 +90,7 @@ services:
   laptop:
     <<: *python
     command: sleep infinity
+    healthcheck: {disable: true}
     environment: *database
     volumes: [state:/state]
     networks: [field, it]

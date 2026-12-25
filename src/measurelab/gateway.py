@@ -17,14 +17,13 @@ from pymodbus.client import ModbusTcpClient
 from pymodbus.exceptions import ConnectionException, ModbusException
 
 from .config import HEARTBEAT_SECONDS, POLL_SECONDS, load_register, read_faults
+from .health import alive, start_logging
+
+log = logging.getLogger(__name__)
 
 # Rubaiya explains: The gateway is an interpreter between two people. The instruments only speak
 # Modbus, the server only speaks MQTT, and the gateway stands in the middle and translates.
 BUFFER_SIZE = 10_000   # oldest readings are dropped first when the buffer is full
-
-
-# The library prints raw bytes on every failed read. The incident already says it better.
-logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
 
 
 def read_instrument(host, port, timeout=0.5, trace=None):
@@ -79,6 +78,7 @@ class Outbox:
 
 
 def main():
+    start_logging()
     name = os.environ["GATEWAY_NAME"]
     mine = [item for item in load_register().values() if item.gateway == name]
     status_topic = f"lab/{name}/status"
@@ -88,14 +88,14 @@ def main():
     client.reconnect_delay_set(1, 4)
     # Last will: the broker publishes this for us if we vanish without saying goodbye.
     client.will_set(status_topic, json.dumps({"state": "offline"}), qos=1, retain=True)
-    client.on_connect = lambda c, u, f, reason, p: print(f"broker: {reason}", flush=True)
-    client.on_disconnect = lambda c, u, f, reason, p: print(f"broker lost: {reason}", flush=True)
+    client.on_connect = lambda c, u, f, reason, p: log.info("broker: %s", reason)
+    client.on_disconnect = lambda c, u, f, reason, p: log.warning("broker lost: %s", reason)
     client.connect_async(os.environ.get("MQTT_HOST", "broker"), 1883, keepalive=10)
     client.loop_start()
 
     outbox = Outbox(lambda topic, message: client.publish(topic, json.dumps(message), qos=1))
     next_heartbeat = 0.0
-    print(f"{name} reads {', '.join(item.id for item in mine)}", flush=True)
+    log.info("%s reads %s", name, ", ".join(item.id for item in mine))
     while True:
         started = time.monotonic()
         clock_error = -120 if read_faults().get(name) == "clock" else 0
@@ -109,6 +109,7 @@ def main():
             reading = {"ts": time.time() + clock_error, **read_instrument(item.host, item.port)}
             outbox.send(f"lab/{name}/{item.id}", reading, client.is_connected())
         # Sleep only for the time that is left, so the round starts every 2 seconds.
+        alive()
         time.sleep(max(0.0, POLL_SECONDS - (time.monotonic() - started)))
 
 

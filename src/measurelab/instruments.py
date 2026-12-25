@@ -9,6 +9,7 @@ Every instrument listens on its own port and offers six holding registers:
     4 and 5   serial number, 32 bit integer, high word first
 """
 
+import logging
 import math
 import random
 import socketserver
@@ -17,6 +18,9 @@ import threading
 import time
 
 from .config import load_register, read_faults
+from .health import alive, start_logging
+
+log = logging.getLogger(__name__)
 
 # Rubaiya explains: Imagine six little boxes on a shelf. If you ask politely for boxes 0 to 5, the
 # instrument reads out what is inside. That is all Modbus does.
@@ -134,9 +138,10 @@ def start_server(instrument, port=None):
 
 
 def main():
+    start_logging()
     instruments = [SimulatedInstrument(spec) for spec in load_register().values()]
     servers = {}
-    print(f"simulating {len(instruments)} instruments", flush=True)
+    log.info("simulating %d instruments", len(instruments))
     while True:
         faults = read_faults()
         for instrument in instruments:
@@ -150,6 +155,7 @@ def main():
                 server = servers.pop(name)
                 server.shutdown()
                 server.server_close()   # from now on the port refuses connections
+        alive()
         time.sleep(0.5)
 
 
