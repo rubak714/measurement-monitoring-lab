@@ -1,1 +1,4 @@
-"""A simulated measurement lab. Code written by Claude (AI). Idea and direction: Rubaiya."""
+"""A simulated measurement lab.
+
+I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+"""

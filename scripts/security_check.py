@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Try to do forbidden things in the running lab, and make sure that they fail.
 
 Run it from the main folder:  python scripts/security_check.py
@@ -8,7 +8,7 @@ import json
 import subprocess
 import sys
 
-# Rubaiya explains: You check a lock by pulling the door handle, not by looking at the lock.
+# I check a lock by pulling the door handle, not by looking at the lock.
 CONNECT = """
 import os, sys, time
 import paho.mqtt.client as mqtt

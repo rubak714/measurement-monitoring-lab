@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Break the running lab on purpose and measure whether, and how fast, it notices.
 
 Run it from the main folder:  python scripts/drill.py
@@ -17,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
-# Rubaiya explains: This is a fire drill. We ring the alarm on purpose, on a quiet day, and look at
+# I call this a fire drill. We ring the alarm on purpose, on a quiet day, and look at
 # the clock. A good drill also checks that nobody rings the bell when there is no fire.
 DETECT_LIMIT = 60
 RECOVER_LIMIT = 100

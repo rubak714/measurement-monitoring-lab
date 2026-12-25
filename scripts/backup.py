@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Save the database, prove that the copy is good, and bring it back.
 
     python scripts/backup.py save                 write backups/lab-DATE.dump and check it
@@ -12,8 +12,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Rubaiya explains: A spare key is only useful if you have tried it in the lock. So every backup is
-# opened once in a spare room before we trust it.
+# A spare key is only useful if I have tried it in the lock. So every backup is opened once in a
+# spare room before I trust it.
 SPARE = "restore_check"
 TABLES = ("instruments", "equipment_log", "readings", "incidents")
 
