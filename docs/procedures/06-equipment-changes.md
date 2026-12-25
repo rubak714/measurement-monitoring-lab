@@ -23,7 +23,7 @@ register. With real hardware, step 4 is the moment when a mix-up is found.
 ## Add
 
 Copy a block in `config/equipment.yaml`, give it a new id, port and serial number, and add its
-curve to `true_value` in `measurelab/instruments.py`. Then continue with step 3 above. The
+curve to `true_value` in `src/measurelab/instruments.py`. Then continue with step 3 above. The
 simulation needs a curve. The monitor and the gateway need nothing else.
 
 ## Remove

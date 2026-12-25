@@ -43,7 +43,7 @@ services:
       GATEWAY_B_PASSWORD: ${GATEWAY_B_PASSWORD}
       MONITOR_PASSWORD: ${MONITOR_PASSWORD}
     volumes:
-      - ./config/mosquitto:/config:ro
+      - ./infrastructure/mosquitto:/config:ro
       - broker-data:/mosquitto/data
     networks: [it]
 
@@ -56,7 +56,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
     volumes:
-      - ./db:/docker-entrypoint-initdb.d:ro
+      - ./infrastructure/postgres:/docker-entrypoint-initdb.d:ro
       - db-data:/var/lib/postgresql/data
     networks: [it]
     healthcheck:
@@ -98,8 +98,8 @@ services:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/lab.json
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
     volumes:
-      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./config/grafana/dashboards:/dashboards:ro
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/dashboards:ro
     networks: [it]
     depends_on:
       db: {condition: service_healthy}
