@@ -1,0 +1,42 @@
+"""Tests written by Claude (AI). Idea and direction: Rubaiya."""
+
+import time
+
+from measurelab.config import load_register
+from measurelab.monitor import Monitor
+
+
+class Notebook:
+    """Stands in for the database and remembers what was written."""
+
+    def __init__(self):
+        self.lines = []
+
+    def execute(self, query, values=()):
+        self.lines.append((query, values))
+        return []
+
+    def opened(self):
+        return [values[:2] for query, values in self.lines if "INSERT INTO incidents" in query]
+
+
+def test_a_fresh_monitor_does_not_blame_the_broker():
+    """It once opened BROKER_DOWN on every restart, before it had even tried to connect."""
+    monitor, notebook = Monitor(load_register("config/equipment.yaml")), Notebook()
+    monitor.evaluate(notebook)
+    assert notebook.opened() == []
+
+
+def test_a_missing_broker_is_reported_after_the_grace_time():
+    monitor, notebook = Monitor(load_register("config/equipment.yaml")), Notebook()
+    monitor.quiet_until = time.time() - 1
+    monitor.evaluate(notebook)
+    assert notebook.opened() == [("BROKER_DOWN", "broker")]
+
+
+def test_broken_messages_are_skipped_and_nothing_is_stored():
+    monitor, notebook = Monitor(load_register("config/equipment.yaml")), Notebook()
+    for topic in ("lab/gateway-a/TEMP-01", "lab/gateway-a/status", "lab/nobody/status",
+                  "lab/gateway-a/NOPE", "lab"):
+        monitor.handle(notebook, topic, b'{"state": "online", "ts": "yesterday"}', False, 0)
+    assert notebook.lines == []

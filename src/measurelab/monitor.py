@@ -3,6 +3,7 @@
 """
 
 import copy
+import logging
 import os
 import queue
 import time
@@ -11,8 +12,11 @@ import paho.mqtt.client as mqtt
 import psycopg
 
 from .config import load_register
+from .health import alive, start_logging
 from .messages import parse_reading, parse_status
 from .rules import CODES, GatewayState, InstrumentState, find_problems, judge
+
+log = logging.getLogger(__name__)
 
 # Rubaiya explains: The monitor is the night guard. It writes everything into the big notebook,
 # and it rings the bell when something is wrong. It does not repair anything.
@@ -25,7 +29,7 @@ def connect_database():
         try:
             return psycopg.connect(autocommit=True, connect_timeout=3)
         except psycopg.OperationalError as error:
-            print(f"waiting for the database: {str(error).splitlines()[0]}", flush=True)
+            log.warning("waiting for the database: %s", str(error).splitlines()[0])
             time.sleep(2)
 
 
@@ -60,7 +64,7 @@ class Monitor:
 
     def on_connect(self, client, userdata, flags, reason, properties):
         if reason.is_failure:
-            print(f"broker refused us: {reason}", flush=True)
+            log.error("broker refused us: %s", reason)
             return
         client.subscribe("lab/#", qos=1)
         self.quiet_until = time.time() + GRACE_SECONDS
@@ -84,7 +88,7 @@ class Monitor:
             elif self.register[name].gateway == gateway:
                 self.handle_reading(db, name, parse_reading(payload), received)
         except (ValueError, KeyError) as error:
-            print(f"skipped a broken message on {topic}: {error!r}", flush=True)
+            log.warning("skipped a broken message on %s: %r", topic, error)
 
     def handle_status(self, db, name, message, retained, received):
         gateway = self.gateways[name]
@@ -121,7 +125,7 @@ class Monitor:
         """Compare the problems we see now with the active incidents in the database."""
         db.execute("""INSERT INTO monitor_heartbeat VALUES (true, now())
                       ON CONFLICT (only_row) DO UPDATE SET seen_at = now()""")
-        if self.broker_connected and time.time() < self.quiet_until:
+        if time.time() < self.quiet_until:
             return
         parked = [row[0] for row in db.execute("SELECT id FROM instruments WHERE NOT in_service")]
         problems = {(p.code, p.subject): p for p in find_problems(
@@ -136,12 +140,12 @@ class Monitor:
                 """INSERT INTO incidents (code, subject, severity, evidence, affected)
                    VALUES (%s, %s, %s, %s, %s)""",
                 (*key, CODES[problem.code][0], problem.evidence, ", ".join(problem.affected)))
-            print(f"OPEN    {problem.code} {problem.subject}: {problem.evidence}", flush=True)
+            log.warning("OPEN %s %s: %s", problem.code, problem.subject, problem.evidence)
         # Trouble in the notebook that we can no longer see. The guard notes the time. The reason
         # still has to come from a person.
         for key in active.keys() - problems.keys():
             db.execute("UPDATE incidents SET cleared_at = now() WHERE id = %s", (active[key],))
-            print(f"CLEARED {key[0]} {key[1]}", flush=True)
+            log.info("CLEARED %s %s", *key)
 
     def run(self, db):
         next_check, item = 0.0, None
@@ -157,15 +161,17 @@ class Monitor:
                     item = None
                 if time.monotonic() >= next_check and self.inbox.empty():
                     self.evaluate(db)
+                    alive()
                     next_check = time.monotonic() + 2
             except psycopg.OperationalError as error:
                 # Nothing is lost: the item in our hand and the inbox wait for the database.
-                print(f"database lost: {str(error).splitlines()[0]}", flush=True)
+                log.error("database lost: %s", str(error).splitlines()[0])
                 db.close()
                 db = connect_database()
 
 
 def main():
+    start_logging()
     register = load_register()
     db = connect_database()
     copy_register(db, register)
