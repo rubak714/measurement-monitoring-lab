@@ -8,7 +8,7 @@ start on any computer.
 
 | Part | Chosen | Alternatives | Why it fits here | The price |
 |---|---|---|---|---|
-| Messages | MQTT | HTTP | the broker notices a lost sender by itself (last will), and keeps messages for a receiver that is away | one more service that can fail |
+| Messages | MQTT | HTTP | the broker notices a lost sender by itself (last will) | one more service that can fail |
 | Storage | PostgreSQL | SQLite, a time series database | several services use it at once, separate read only account, readings and register in one place | needs a server, and old data is not removed automatically |
 | Dashboard | Grafana | an own web page | reads SQL directly, the whole dashboard is one file | it shows data, it does not manage incidents |
 | Language | Python | Go, C# | good libraries for Modbus, MQTT and SQL, easy to read | slower, which does not matter for 3 readings per second |

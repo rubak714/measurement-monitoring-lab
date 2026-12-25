@@ -1,6 +1,7 @@
 # 0005: The gateway keeps readings while the broker is away
 
-**Status:** decided by Claude during development, 25 December 2026. I have not reviewed
+**Status:** replaced by [0007](0007-receipt-from-the-reader.md) on the same day. Decided by Claude,
+25 December 2026. I have not reviewed
 it yet.
 
 **Problem:** a restart of the broker should not leave a hole in the measurement data.
