@@ -1,4 +1,4 @@
-"""I set the idea and the direction. Claude, an AI assistant, wrote these tests. (Rubaiya)"""
+"""I set the idea and the direction. Claude, an AI assistant, wrote these tests."""
 
 import os
 import re
@@ -62,6 +62,15 @@ def test_links_in_the_documents_work():
     for page in [Path("README.md"), *Path("docs").rglob("*.md")]:
         for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", page.read_text(encoding="utf-8")):
             assert (page.parent / link).exists(), f"{page}: {link}"
+
+
+def test_jump_links_in_the_readme_work():
+    """GitHub builds the link from the title: small letters, no signs, spaces become dashes."""
+    text = Path("README.md").read_text(encoding="utf-8")
+    titles = {re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+              for title in re.findall(r"^#+ (.+)$", text, flags=re.M)}
+    for link in re.findall(r"\]\(#([^)]+)\)", text):
+        assert link in titles, link
 
 
 def test_readme_shows_the_measured_results():

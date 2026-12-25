@@ -5,7 +5,7 @@ automatic parts on every push to `main`.
 
 ## Unit tests
 
-`pytest`: 72 passed, 0 failed. They run on Linux and Windows on GitHub.
+`pytest`: 73 passed, 0 failed. They run on Linux and Windows on GitHub.
 
 | ID | Objective | Expected | Actual | Status |
 |---|---|---|---|---|

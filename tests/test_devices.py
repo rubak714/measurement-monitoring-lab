@@ -1,6 +1,6 @@
 """Real Modbus TCP traffic on this computer, without Docker.
 
-I set the idea and the direction. Claude, an AI assistant, wrote these tests. (Rubaiya)
+I set the idea and the direction. Claude, an AI assistant, wrote these tests.
 """
 
 import socket
