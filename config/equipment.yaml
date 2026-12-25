@@ -23,7 +23,7 @@ instruments:
     calibrated_days_ago: 120
     calibration_interval_days: 365
     compare_with: TEMP-02
-    compare_limit: 0.8
+    compare_limit: 0.5            # data sheets 0.3 + 0.1, and 0.1 for noise, see docs/experiments.md
 
   - id: TEMP-02
     name: Climate chamber reference temperature
