@@ -30,6 +30,10 @@ half a result.
 More readings make type A smaller, and type B does not move. That is why a cheap thermometer
 does not become a good one, however often you read it.
 
+One trap: 30 readings take a minute, and the chamber temperature moves a little during that
+minute. The scatter then contains real change, not only noise, and type A looks too large. Repeated
+readings only describe the instrument when the measured thing stands still.
+
 This is a simplified budget. A real one also includes the calibration certificate, resolution,
 drift since the last calibration and the conditions in the room.
 
