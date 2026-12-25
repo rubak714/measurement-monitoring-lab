@@ -1,0 +1,181 @@
+"""The monitor: receives readings, judges them, stores them and opens incidents.
+
+Code written by Claude (AI). Idea and direction: Rubaiya.
+"""
+
+import copy
+import json
+import os
+import queue
+import time
+
+import paho.mqtt.client as mqtt
+import psycopg
+
+from .config import load_register
+from .rules import CODES, GatewayState, InstrumentState, find_problems, judge
+
+GRACE_SECONDS = 15   # after a start or a reconnect, give everybody time to come back
+
+
+def connect_database():
+    """Wait until the database answers. The address comes from the PG... variables."""
+    while True:
+        try:
+            return psycopg.connect(autocommit=True, connect_timeout=3)
+        except psycopg.OperationalError as error:
+            print(f"waiting for the database: {str(error).splitlines()[0]}", flush=True)
+            time.sleep(2)
+
+
+def copy_register(db, register):
+    """Copy the register file into the database. Calibration dates are invented only once."""
+    for item in register.values():
+        db.execute(
+            """INSERT INTO instruments (id, name, gateway, address, serial, unit, range_min,
+                   range_max, accuracy, location, calibrated_on, calibration_due)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                   current_date - %s::int, current_date - %s::int + %s::int)
+               ON CONFLICT (id) DO UPDATE SET name = excluded.name, gateway = excluded.gateway,
+                   address = excluded.address, serial = excluded.serial, unit = excluded.unit,
+                   range_min = excluded.range_min, range_max = excluded.range_max,
+                   accuracy = excluded.accuracy, location = excluded.location""",
+            (item.id, item.name, item.gateway, f"{item.host}:{item.port}", item.serial, item.unit,
+             item.min, item.max, item.accuracy, item.location, item.calibrated_days_ago,
+             item.calibrated_days_ago, item.calibration_interval_days))
+
+
+class Monitor:
+    def __init__(self, register):
+        self.register = register
+        self.instruments = {name: InstrumentState() for name in register}
+        self.gateways = {item.gateway: GatewayState() for item in register.values()}
+        self.inbox = queue.Queue()
+        self.broker_connected = False
+        self.quiet_until = time.time() + GRACE_SECONDS
+
+    # MQTT callbacks. They run in another thread, so they only put things into the inbox.
+
+    def on_connect(self, client, userdata, flags, reason, properties):
+        if reason.is_failure:
+            print(f"broker refused us: {reason}", flush=True)
+            return
+        client.subscribe("lab/#", qos=1)
+        self.quiet_until = time.time() + GRACE_SECONDS
+        self.broker_connected = True
+
+    def on_disconnect(self, client, userdata, flags, reason, properties):
+        self.broker_connected = False
+
+    def on_message(self, client, userdata, message):
+        self.inbox.put((message.topic, message.payload, message.retain, time.time()))
+
+    # Work done in the main thread.
+
+    def handle(self, db, topic, payload, retained, received):
+        """Handle one message. Broken messages are reported and skipped."""
+        try:
+            _, gateway, name = topic.split("/")
+            message = json.loads(payload)
+            if name == "status":
+                self.handle_status(db, gateway, message, retained, received)
+            elif self.register[name].gateway == gateway:
+                self.handle_reading(db, name, message, received)
+        except (ValueError, KeyError, TypeError) as error:
+            print(f"skipped a broken message on {topic}: {error!r}", flush=True)
+
+    def handle_status(self, db, name, message, retained, received):
+        gateway = self.gateways[name]
+        gateway.online = message["state"] == "online"
+        if gateway.online and not retained:   # a retained heartbeat can be hours old
+            gateway.last_heartbeat = received
+            gateway.clock_error = message["ts"] - received
+        db.execute(
+            """INSERT INTO gateways VALUES (%s, %s, to_timestamp(%s), %s)
+               ON CONFLICT (name) DO UPDATE SET online = excluded.online,
+                   last_heartbeat = excluded.last_heartbeat,
+                   clock_error_s = excluded.clock_error_s""",
+            (name, gateway.online, gateway.last_heartbeat, gateway.clock_error))
+
+    def handle_reading(self, db, name, message, received):
+        spec, state = self.register[name], self.instruments[name]
+        before = copy.deepcopy(state)
+        clock_ok = abs(self.gateways[spec.gateway].clock_error) <= 5
+        flag = judge(spec, state, message, clock_ok)
+        state.last_seen = received
+        try:
+            db.execute(
+                """INSERT INTO readings VALUES
+                       (%s, to_timestamp(%s), to_timestamp(%s), %s, %s, %s)
+                   ON CONFLICT DO NOTHING""",
+                (name, message["ts"], received, message.get("value"), flag,
+                 message.get("buffered", False)))
+        except psycopg.OperationalError:
+            self.instruments[name] = before   # forget it, we will see this message again
+            raise
+
+    def evaluate(self, db):
+        """Compare the problems we see now with the active incidents in the database."""
+        db.execute("""INSERT INTO monitor_heartbeat VALUES (true, now())
+                      ON CONFLICT (only_row) DO UPDATE SET seen_at = now()""")
+        if self.broker_connected and time.time() < self.quiet_until:
+            return
+        parked = [row[0] for row in db.execute("SELECT id FROM instruments WHERE NOT in_service")]
+        problems = {(p.code, p.subject): p for p in find_problems(
+            time.time(), self.register, self.instruments, self.gateways,
+            self.broker_connected, parked)}
+        active = {(code, subject): number for number, code, subject in db.execute(
+            "SELECT id, code, subject FROM incidents WHERE cleared_at IS NULL")}
+        for key in problems.keys() - active.keys():
+            problem = problems[key]
+            db.execute(
+                """INSERT INTO incidents (code, subject, severity, evidence, affected)
+                   VALUES (%s, %s, %s, %s, %s)""",
+                (*key, CODES[problem.code][0], problem.evidence, ", ".join(problem.affected)))
+            print(f"OPEN    {problem.code} {problem.subject}: {problem.evidence}", flush=True)
+        for key in active.keys() - problems.keys():
+            db.execute("UPDATE incidents SET cleared_at = now() WHERE id = %s", (active[key],))
+            print(f"CLEARED {key[0]} {key[1]}", flush=True)
+
+    def run(self, db):
+        next_check, item = 0.0, None
+        while True:
+            try:
+                if item is None:
+                    try:
+                        item = self.inbox.get(timeout=0.5)
+                    except queue.Empty:
+                        pass
+                if item is not None:
+                    self.handle(db, *item)
+                    item = None
+                if time.monotonic() >= next_check and self.inbox.empty():
+                    self.evaluate(db)
+                    next_check = time.monotonic() + 2
+            except psycopg.OperationalError as error:
+                # Nothing is lost: the item in our hand and the inbox wait for the database.
+                print(f"database lost: {str(error).splitlines()[0]}", flush=True)
+                db.close()
+                db = connect_database()
+
+
+def main():
+    register = load_register()
+    db = connect_database()
+    copy_register(db, register)
+    monitor = Monitor(register)
+    # A lasting session: the broker keeps readings for us while the monitor restarts.
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="monitor",
+                         clean_session=False)
+    client.username_pw_set("monitor", os.environ["MONITOR_PASSWORD"])
+    client.reconnect_delay_set(1, 4)
+    client.on_connect = monitor.on_connect
+    client.on_disconnect = monitor.on_disconnect
+    client.on_message = monitor.on_message
+    client.connect_async(os.environ.get("MQTT_HOST", "broker"), 1883, keepalive=10)
+    client.loop_start()
+    monitor.run(db)
+
+
+if __name__ == "__main__":
+    main()
