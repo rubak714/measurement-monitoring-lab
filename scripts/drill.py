@@ -21,7 +21,9 @@ from statistics import median
 # the clock. A good drill also checks that nobody rings the bell when there is no fire.
 DETECT_LIMIT = 60
 RECOVER_LIMIT = 100
+LATE_SECONDS = 14   # a gateway repeats unconfirmed readings every 10 seconds
 GAP_LIMIT = 5   # a longer pause than this means that readings were lost
+WORST_TITLE = "Broker, gateway and monitor fail together"
 DATABASE_TITLE = "The database dies for 20 seconds"
 
 # (title, faults to inject, services to stop, incidents that must appear)
@@ -76,12 +78,16 @@ def wait_for(expected, limit):
 
 
 def measure_outage(start):
-    """Compare what the gateways should have delivered since start with what is stored."""
+    """Look for holes in the stored readings, and count the late ones.
+
+    The window opens 6 seconds before the outage. Without that, a hole right at the beginning
+    stays invisible, and this drill once said "no gap" while readings were missing.
+    """
     gap, stored, late = sql(f"""
         SELECT max(gap), count(*), count(*) FILTER (WHERE buffered) FROM (
             SELECT buffered, extract(epoch FROM measured_at - lag(measured_at)
                 OVER (PARTITION BY instrument_id ORDER BY measured_at)) AS gap
-            FROM readings WHERE measured_at > to_timestamp({start})) AS pauses""").split("|")
+            FROM readings WHERE measured_at > to_timestamp({start - 6})) AS pauses""").split("|")
     print(f"  {stored} readings stored, {late} of them delivered late, "
           f"longest gap {float(gap):.1f} s")
     return {"gap": float(gap), "stored": int(stored), "late": int(late)}
@@ -128,7 +134,24 @@ def database_outage():
     compose("kill", "db")
     time.sleep(20)
     compose("up", "-d", "--no-build", "--wait", "db")
-    time.sleep(12)
+    time.sleep(LATE_SECONDS)
+    outage = measure_outage(start)
+    return outage["gap"] < GAP_LIMIT and wait_for(set(), RECOVER_LIMIT), outage
+
+
+def worst_case():
+    """The broker forgets everything, a gateway restarts, and the monitor comes back last."""
+    print(f"\n{WORST_TITLE}", flush=True)
+    start = now()
+    compose("exec", "-T", "broker", "rm", "-f", "/mosquitto/data/mosquitto.db")
+    compose("kill", "broker")
+    compose("pause", "monitor")
+    time.sleep(10)
+    compose("kill", "gateway-a")
+    compose("up", "-d", "--no-build", "--no-deps", "gateway-a", "broker")
+    time.sleep(9)   # the gateways are back and send, and nobody is listening
+    compose("unpause", "monitor")
+    time.sleep(5 + LATE_SECONDS)
     outage = measure_outage(start)
     return outage["gap"] < GAP_LIMIT and wait_for(set(), RECOVER_LIMIT), outage
 
@@ -198,7 +221,7 @@ def main():
         for wave in WAVES:
             passed, start = run_wave(*wave, noticed)
             if "broker" in wave[2]:
-                time.sleep(3)
+                time.sleep(LATE_SECONDS)
                 outage = measure_outage(start)
                 outages["Broker outage"].append(outage)
                 passed = passed and outage["gap"] < GAP_LIMIT and outage["late"] > 0
@@ -206,6 +229,9 @@ def main():
         passed, outage = database_outage()
         results.append((DATABASE_TITLE, passed))
         outages["Database outage"].append(outage)
+        passed, outage = worst_case()
+        results.append((WORST_TITLE, passed))
+        outages["Broker, gateway and monitor together"].append(outage)
 
     print()
     for title, passed in results:
