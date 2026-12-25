@@ -407,7 +407,7 @@
             "fillOpacity": 0,
             "showPoints": "never",
             "insertNulls": 8000,
-            "spanNulls": false
+            "spanNulls": 8000
           }
         },
         "overrides": [
@@ -480,7 +480,7 @@
             "fillOpacity": 0,
             "showPoints": "never",
             "insertNulls": 8000,
-            "spanNulls": false
+            "spanNulls": 8000
           }
         },
         "overrides": []
@@ -537,7 +537,7 @@
             "fillOpacity": 0,
             "showPoints": "never",
             "insertNulls": 8000,
-            "spanNulls": false
+            "spanNulls": 8000
           }
         },
         "overrides": []
@@ -594,7 +594,7 @@
             "fillOpacity": 0,
             "showPoints": "never",
             "insertNulls": 8000,
-            "spanNulls": false
+            "spanNulls": 8000
           }
         },
         "overrides": []
@@ -651,7 +651,7 @@
             "fillOpacity": 0,
             "showPoints": "never",
             "insertNulls": 8000,
-            "spanNulls": false
+            "spanNulls": 8000
           }
         },
         "overrides": []
@@ -825,7 +825,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#B877D9"
+                  "fixedColor": "#7A4B1E"
                 }
               }
             ]
