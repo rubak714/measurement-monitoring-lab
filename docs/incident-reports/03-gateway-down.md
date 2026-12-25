@@ -33,7 +33,7 @@ The gateway process was stopped. In this drill it was killed with `docker compos
 A gap of 31 seconds for each of the three instruments, from 11:58:21 to 11:58:52. With one reading
 every 2 seconds, about 15 readings per instrument were never taken. They cannot be recovered.
 
-## How do we know that it is fixed?
+## How do I know that it is fixed?
 
 The heartbeat was back, and all three instruments delivered readings with the flag `good`.
 

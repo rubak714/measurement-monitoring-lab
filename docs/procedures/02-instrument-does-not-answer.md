@@ -2,7 +2,7 @@
 
 **Codes:** `NO_CONNECTION`, `TIMEOUT`, `MODBUS_ERROR`, `NO_DATA`
 
-## What do you see?
+## What do I see?
 
 | Code | In plain words | It usually means |
 |---|---|---|
@@ -41,5 +41,5 @@ In this simulation: `./lab fault TEMP-02 off`.
 `./lab check TEMP-02` ends with "The whole path works". Then close the incident:
 
 ```bash
-./lab close 1 --by "your name" --cause "what was wrong" --action "what you did"
+./lab close 1 --by "your name" --cause "what was wrong" --action "what I did"
 ```

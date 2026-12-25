@@ -59,7 +59,7 @@ can hurt somebody, waiting is the wrong idea from the start.
 This assumes that lost answers are independent. On a bad cable they come in groups, and then
 three in a row happens much more often.
 
-## Run it yourself
+## Run it again
 
 ```bash
 pip install -r requirements.txt

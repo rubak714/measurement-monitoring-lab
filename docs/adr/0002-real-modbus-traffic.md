@@ -10,10 +10,10 @@ no gateway, no port that can refuse a connection, and nothing to diagnose.
 
 1. A script that publishes random numbers over MQTT.
 2. The simulator that comes with the pymodbus library.
-3. A small Modbus TCP server of our own, read by the pymodbus client.
+3. A small Modbus TCP server in this project, read by the pymodbus client.
 
 **Decision:** number 3. The server part is about 60 lines. The gateway reads it with an independent,
-widely used client, so mistakes in our understanding of the protocol show up at once.
+widely used client, so mistakes in the understanding of the protocol show up at once.
 
 **Good:** closed ports, silence and wrong answers are real network behaviour. `lab frames` can show
 the real bytes. The gateway could read a real device with the same register list.

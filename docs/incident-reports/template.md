@@ -19,6 +19,6 @@
 
 From when to when, and who used it?
 
-## How do we know that it is fixed?
+## How do I know that it is fixed?
 
 ## What would help next time?

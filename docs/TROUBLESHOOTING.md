@@ -19,7 +19,7 @@ flowchart TD
 
 ## Procedures
 
-They all have the same shape: what you see, what to check, how to fix it, and how to prove that it
+They all have the same shape: what I see, what to check, how to fix it, and how to prove that it
 is fixed.
 
 | Procedure | Use it for |
@@ -34,7 +34,7 @@ is fixed.
 
 ## Four habits
 
-1. **Look before you touch.** Write down what you see first. A restart can delete the evidence.
+1. **Look before touching.** I write down what I see first. A restart can delete the evidence.
 2. **Work from the outside in.** If three instruments fail together, look at what they share.
 3. **Change one thing at a time**, then check again.
 4. **Finish on paper.** The job is done when cause and action are written down.

@@ -57,7 +57,7 @@ whole gateway, and with it all three instruments behind it.
   [`messages.py`](../../src/measurelab/messages.py).
 - The gateway reports a short answer as `modbus_error` and continues its round.
 
-## How do we know that it is fixed?
+## How do I know that it is fixed?
 
 The same five messages again: five lines "skipped a broken message", no restart. New automatic tests
 cover them, and the gateway test fails when the fix is removed.

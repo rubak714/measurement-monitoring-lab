@@ -35,7 +35,7 @@ automatic parts on every push to `main`.
 | S7 | the laptop reaches an instrument (this proves that S8 is a real result) | pass |
 | S8, S9 | servers cannot reach instruments, instruments cannot reach the database | pass |
 | S10 | only Grafana is published, only on this computer | pass |
-| S11 | our own services do not run as root | pass |
+| S11 | the services of the lab itself do not run as root | pass |
 
 `pip-audit`: no known security problems in the Python packages on this date.
 

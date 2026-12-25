@@ -28,7 +28,7 @@ half a result.
 4. **Expanded**: multiply by k = 2. For a normal distribution this covers about 95 %.
 
 More readings make type A smaller, and type B does not move. That is why a cheap thermometer
-does not become a good one, however often you read it.
+does not become a good one, however often I read it.
 
 One trap: 30 readings take a minute, and the chamber temperature moves a little during that
 minute. The scatter then contains real change, not only noise, and type A looks too large. Repeated

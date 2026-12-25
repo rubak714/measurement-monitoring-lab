@@ -1,6 +1,6 @@
 # Development methodology and AI-assisted engineering
 
-I would rather you hear this from me than guess it: an AI assistant, Claude, did most of the building.
+I say this openly, so that nobody has to guess: an AI assistant, Claude, did most of the building.
 This page separates what is mine, what is not, and what I still have to check.
 
 ## Who did what

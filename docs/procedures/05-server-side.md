@@ -1,6 +1,6 @@
 # Broker, database or monitor
 
-| What you see | Most likely | First command |
+| What I see | Most likely | First command |
 |---|---|---|
 | `BROKER_DOWN` | the MQTT broker stopped | `docker compose ps broker` |
 | `lab` says that the database does not answer | PostgreSQL stopped | `docker compose ps db` |

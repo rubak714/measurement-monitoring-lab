@@ -55,7 +55,7 @@ The full stories: [the lucky test](incident-reports/05-the-lucky-test.md) and
 
 ## 🕵️ My Inner Detective
 
-Somebody says "the value looks strange". Where do you begin?
+Somebody says "the value looks strange". Where do I begin?
 
 ```mermaid
 flowchart TD
@@ -86,7 +86,7 @@ flowchart TD
 The order matters. The value comes late, because a number from the wrong instrument is not worth a
 discussion.
 
-**Now you.** The computer hides one fault, or none at all. You choose the clues. It needs Python, but no
+**The game.** The computer hides one fault, or none at all. The player chooses the clues. It needs Python, but no
 Docker:
 
 ```bash
@@ -148,11 +148,11 @@ readings die with it.
 
 ## ⚖️ Behind the Decisions
 
-| We could have | We did | Because | What it costs |
+| The other way | The way it went | Because | What it costs |
 |---|---|---|---|
-| thrown bad readings away | [kept them with a flag](adr/0003-keep-and-flag-bad-readings.md) | later somebody will ask what happened at 14:05 | every query must look at the flag |
-| reported every silent instrument | [reported one cause](adr/0004-one-cause-one-incident.md) | nobody should visit three healthy instruments | a second fault behind it stays hidden for a while |
-| trusted the receipt of the broker | [waited for the reader](adr/0007-receipt-from-the-reader.md) | the middle of a chain cannot speak for its end | one more message for each reading |
+| throw bad readings away | [keep them with a flag](adr/0003-keep-and-flag-bad-readings.md) | later somebody will ask what happened at 14:05 | every query must look at the flag |
+| report every silent instrument | [report one cause](adr/0004-one-cause-one-incident.md) | nobody should visit three healthy instruments | a second fault behind it stays hidden for a while |
+| trust the receipt of the broker | [wait for the reader](adr/0007-receipt-from-the-reader.md) | the middle of a chain cannot speak for its end | one more message for each reading |
 | set the limit to 0.1 °C | [0.5 °C](experiments.md) | statistics did not know what the data sheet knows | small drifts stay unseen |
 
 One decision was wrong and is still here to read: [0005](adr/0005-buffer-in-the-gateway.md) kept the
@@ -198,7 +198,7 @@ What the project had to find out the hard way:
 1. **A normal number is not a healthy instrument.** Half of the faults look perfect.
 2. **"Received" is not "stored".** Ask the last one in the chain.
 3. **A green test can be lucky.** Make the unlucky order happen on purpose.
-4. **Check that the test can say no.** One of ours was unable to see the hole it was built for.
+4. **Check that the test can say no.** One test here was unable to see the hole it was built for.
 5. **Software cannot replace the second thermometer.** With one instrument there is nothing to compare.
 6. **An alarm for everything is an alarm for nothing.** 2 580 calls per day would be ignored by lunchtime.
 7. **When everything is dark, look at what they share.** Three silent instruments, one gateway.

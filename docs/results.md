@@ -35,7 +35,7 @@ of them shows that the system works as designed. It is no promise for a real lab
 | `SPIKE CURR-01` | 9 s | 14 s | 31 s |
 | `DISAGREEMENT TEMP-01` | 16 s | 16 s | 17 s |
 
-## Run it yourself
+## Run it again
 
 ```bash
 python scripts/drill.py --rounds 3 --write docs/results.md

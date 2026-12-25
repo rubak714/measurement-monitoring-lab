@@ -40,7 +40,7 @@ TEMP-01 taken out of service, fault removed, compared with TEMP-02 again, back i
 14 readings from 11:58:25 to 11:58:51. **All of them carry the flag `good`**, because each single
 value was believable. The first ones were stored 16 seconds before the alarm.
 
-## How do we know that it is fixed?
+## How do I know that it is fixed?
 
 After the repair the difference stayed between -0.02 and +0.05 °C.
 

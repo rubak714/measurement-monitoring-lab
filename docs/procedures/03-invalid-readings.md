@@ -21,7 +21,7 @@ The connection works, so do not start with the network. The question is: can I t
    have the flag `good`. Write the time window into the equipment log.
 3. Tell the people who used the values.
 
-## If you cannot repair it now
+## If I cannot repair it now
 
 ```bash
 ./lab service TEMP-01 out --by "your name" --reason "drift, waits for comparison"

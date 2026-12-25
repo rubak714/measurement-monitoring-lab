@@ -11,7 +11,7 @@ place first.
 1. One alarm for each symptom, and people work out the connection.
 2. Grouping by time: everything that fails together belongs together. Two independent faults at the
    same moment would be mixed up.
-3. Use what we know about the structure: which instrument is behind which gateway.
+3. Use what is known about the structure: which instrument is behind which gateway.
 
 **Decision:** number 3. The rules look at broker, gateway, instrument and value in this order, and stop
 at the first broken level.

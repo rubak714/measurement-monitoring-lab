@@ -11,8 +11,8 @@ All instruments behind one gateway go dark together. Do not visit the instrument
 5. `./lab report --minutes 30` : how many readings are missing? A dead gateway cannot collect
    anything, so this gap is real and belongs in the incident.
 
-On a real gateway you would check the power supply, the link lights of both network ports, the IP
-settings and the log before you restart it.
+On a real gateway I would check the power supply, the link lights of both network ports, the IP
+settings and the log before a restart.
 
 ## `CLOCK_WRONG`
 

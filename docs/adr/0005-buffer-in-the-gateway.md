@@ -10,7 +10,7 @@ it yet.
 
 1. Accept the hole.
 2. Let the MQTT library queue messages. This works, but nobody can see which readings came late.
-3. Keep our own list in the gateway and mark each reading as `buffered`.
+3. Keep a list in the gateway and mark each reading as `buffered`.
 4. Write the list to disk.
 
 **Decision:** number 3, with room for 10 000 messages. With three instruments and one round every

@@ -2,7 +2,7 @@
 
 ## What the simulation cannot show
 
-- No real cables, sensors, noise, dirt or heat. Finding a loose connector with your hands is a
+- No real cables, sensors, noise, dirt or heat. Finding a loose connector by hand is a
   different skill.
 - The faults and the rules were written together. That all of them are found shows that the system
   works as designed, not that it would find every fault in a real laboratory.

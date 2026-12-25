@@ -33,7 +33,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph pc["your computer"]
+  subgraph pc["one computer"]
     W["browser"]
     subgraph it["it network"]
       B["broker"]

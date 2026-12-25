@@ -39,7 +39,7 @@ Fault removed. On a real device this would be a restart of the instrument.
 11 readings from 12:00:36 to 12:00:56. All of them already had the flag `stale`, so none would be
 used by mistake.
 
-## How do we know that it is fixed?
+## How do I know that it is fixed?
 
 New readings have the flag `good`, which is only possible when the counter moves again.
 
