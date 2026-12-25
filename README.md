@@ -138,11 +138,13 @@ Be careful: sometimes the instrument is healthy.
 | Faults and outages noticed | 33 of 33 |
 | False alarms during the drill | 0 |
 | Typical time until an incident opens (median) | 8 s |
-| Slowest | 19 s |
-| Bad readings grouped into incidents | 270 readings became 33 incidents |
+| Slowest | 31 s |
+| Bad readings grouped into incidents | 276 readings became 36 incidents |
 | Broker outage: longest gap in the data | 2.0 s (one reading every 2 s is normal) |
-| Broker outage: readings delivered late instead of lost | 204 |
+| Broker outage: readings delivered late instead of lost | 216 |
 | Database outage: longest gap in the data | 2.0 s (one reading every 2 s is normal) |
+| Broker, gateway and monitor together: longest gap in the data | 2.0 s (one reading every 2 s is normal) |
+| Broker, gateway and monitor together: readings delivered late instead of lost | 183 |
 <!-- results:end -->
 
 The drill script writes these numbers, nobody types them. The faults and the rules were written
