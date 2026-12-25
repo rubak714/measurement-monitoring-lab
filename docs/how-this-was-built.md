@@ -1,4 +1,6 @@
-# How this was built
+# How this was built (the honest version)
+
+I would rather you hear this from me than guess it: an AI assistant did most of the building.
 
 | Decision or work | Who |
 |---|---|
@@ -11,5 +13,10 @@
 | All documents, first version | Claude |
 | Fault drills behind [the results](results.md) and [incident reports](incidents/README.md) | run by Claude in a cloud computer |
 | [Own runs on an own computer](proof.md) | Rubaiya, a row is filled in when it is done |
+
+## About the notes in the code
+
+The comments that start with "Rubaiya explains" are there because I want my projects to talk to the
+reader in simple words. Claude drafted them in my tone, like the other texts here.
 
 Claude is an AI assistant made by Anthropic.
