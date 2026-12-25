@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """A small measurement uncertainty calculation, for learning.
 
 It follows the basic idea of the GUM (the international guide on uncertainty):
@@ -9,7 +9,7 @@ import math
 from statistics import mean, stdev
 
 
-# Rubaiya explains: Ask ten friends to measure the same table. You get ten slightly different
+# If I ask ten friends to measure the same table, I get ten slightly different
 # answers. Uncertainty is the honest sentence "about this long, give or take a little".
 def uncertainty_budget(values, accuracy_limit):
     """Return the mean, both uncertainty parts and the expanded uncertainty with k = 2."""
