@@ -11,17 +11,19 @@ gateways, MQTT, SQL and Grafana, on one computer and for 0 €.**
 > accredited laboratory behind this project. It shows how I think about measurement data, IT
 > systems and faults. It does not replace hands-on experience with real devices.
 
-## The question behind it
+## Hi, I am Rubaiya
 
-A number on a screen looks trustworthy. But is it?
+I like systems that tell the truth. A number on a screen looks trustworthy. But is it?
 
 - The thermometer may have **frozen** an hour ago and keep repeating its last value.
 - Somebody may have **swapped** the instrument, and nobody updated the register.
 - The value may **drift** so slowly that no limit is ever crossed.
 - Three instruments may look broken when only **one gateway** has lost its power.
 
-This lab creates these faults on purpose, finds the most likely cause, and asks a person to write
-down what happened.
+It is like a stopped clock on the wall. It still shows a time, and twice a day it is even right.
+
+So I wanted a small lab that I can break as often as I like, without hurting anything. It creates
+these faults on purpose, finds the most likely cause, and asks a person to write down what happened.
 
 ## Results
 
