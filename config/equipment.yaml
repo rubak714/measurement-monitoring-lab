@@ -1,0 +1,101 @@
+# Simulated equipment register. None of these instruments exist in real life.
+# The monitor copies this file into the database when it starts.
+#
+# host and port : where the instrument answers on the field network
+# serial        : the instrument must report this number, otherwise it is the wrong one
+# accuracy      : plus or minus limit, in the unit of the instrument (invented)
+# max_step      : biggest believable jump between two readings
+# calibrated_days_ago : used once, on the very first start, to invent a calibration date
+
+instruments:
+  - id: TEMP-01
+    name: Climate chamber temperature
+    gateway: gateway-a
+    host: instruments
+    port: 5021
+    serial: 410001
+    unit: "°C"
+    min: -40
+    max: 125
+    accuracy: 0.3
+    max_step: 2.0
+    location: Climate chamber, shelf 1
+    calibrated_days_ago: 120
+    calibration_interval_days: 365
+    compare_with: TEMP-02
+    compare_limit: 0.8
+
+  - id: TEMP-02
+    name: Climate chamber reference temperature
+    gateway: gateway-a
+    host: instruments
+    port: 5022
+    serial: 410002
+    unit: "°C"
+    min: -40
+    max: 125
+    accuracy: 0.1
+    max_step: 2.0
+    location: Climate chamber, shelf 1
+    calibrated_days_ago: 60
+    calibration_interval_days: 365
+
+  - id: HUM-01
+    name: Climate chamber humidity
+    gateway: gateway-a
+    host: instruments
+    port: 5023
+    serial: 420001
+    unit: "%RH"
+    min: 0
+    max: 100
+    accuracy: 2.0
+    max_step: 8.0
+    location: Climate chamber, shelf 2
+    calibrated_days_ago: 380        # overdue on purpose, so the register has something to find
+    calibration_interval_days: 365
+
+  - id: PRES-01
+    name: Laboratory air pressure
+    gateway: gateway-b
+    host: instruments
+    port: 5024
+    serial: 430001
+    unit: "hPa"
+    min: 300
+    max: 1100
+    accuracy: 1.0
+    max_step: 5.0
+    location: Test bench, wall
+    calibrated_days_ago: 200
+    calibration_interval_days: 730
+
+  - id: VOLT-01
+    name: Bench supply voltage
+    gateway: gateway-b
+    host: instruments
+    port: 5025
+    serial: 440001
+    unit: "V"
+    min: 0
+    max: 30
+    accuracy: 0.05
+    max_step: 1.0
+    location: Test bench, rack 1
+    calibrated_days_ago: 340        # due soon
+    calibration_interval_days: 365
+
+  - id: CURR-01
+    name: Bench supply current
+    gateway: gateway-b
+    host: instruments
+    port: 5026
+    serial: 450001
+    unit: "A"
+    min: 0
+    max: 5
+    accuracy: 0.02
+    max_step: 0.5
+    location: Test bench, rack 1
+    calibrated_days_ago: 90
+    calibration_interval_days: 365
