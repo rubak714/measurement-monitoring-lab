@@ -1,6 +1,6 @@
 # Measurement Monitoring Lab
 
-**Can you trust the number on the screen?** This small laboratory creates typical faults in
+**Can I trust the number on the screen?** This small laboratory creates typical faults in
 measurement systems, finds the most likely cause, and leads a person through the repair.
 Six simulated instruments, two gateways, MQTT, SQL and Grafana, on one computer and for 0 €.
 
@@ -68,8 +68,8 @@ Network plan, message sequence and the life of an incident: [architecture](docs/
 
 ## 🚀 Start it
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose. The lab was tested on
-Linux. Windows and macOS should work the same way with Docker Desktop, but I have not tried that yet.
+I chose [Docker](https://docs.docker.com/get-started/get-docker/) with Compose, so that the whole lab starts
+with one command. It was tested on Linux. Windows and macOS should work the same way with Docker Desktop, but I have not tried that yet.
 
 ```bash
 git clone https://github.com/rubak714/measurement-monitoring-lab
@@ -79,7 +79,7 @@ docker compose up -d --build --wait
 ./lab status                            # Windows: .\lab.cmd status
 ```
 
-The dashboard is at <http://localhost:3000>. It only listens on your own computer.
+The dashboard is at <http://localhost:3000>. I keep it reachable only from the same computer.
 
 ## 💥 Break something
 
@@ -105,7 +105,7 @@ This is what the check prints for the frozen instrument:
 The first broken step is 'fresh'. Start there.
 ```
 
-`./lab fault list` shows all faults. You can also stop a real service, for example with
+`./lab fault list` shows all faults. A real service can be stopped too, for example with
 `docker compose kill gateway-b`.
 
 ## 🕵️ Play detective
@@ -179,7 +179,7 @@ The path to this lab, with its wrong turns. The [whole page](docs/FOOTPRINTS.md)
 
 | Decision | Why | The price |
 |---|---|---|
-| [Instruments speak real Modbus](docs/adr/0002-real-modbus-traffic.md) | closed ports and silence are real, so there is something to diagnose | our own small server |
+| [Instruments speak real Modbus](docs/adr/0002-real-modbus-traffic.md) | closed ports and silence are real, so there is something to diagnose | a small server of its own |
 | [Keep bad readings, with a flag](docs/adr/0003-keep-and-flag-bad-readings.md) | a hole in the data can be explained later | every query must look at the flag |
 | [One cause, one incident](docs/adr/0004-one-cause-one-incident.md) | nobody visits three healthy instruments because of one dead gateway | a second fault behind it stays hidden for a while |
 | [Keep a reading until the monitor has it](docs/adr/0007-receipt-from-the-reader.md) | the broker can lose what it has accepted | one more message for each reading |
