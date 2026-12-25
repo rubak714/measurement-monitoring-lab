@@ -14,6 +14,7 @@ This page separates what is mine, what is not, and what I still have to check.
 | Architecture and [decisions 0002 to 0007](TECHNICAL_DECISIONS.md) | | Claude | drills | not yet |
 | Python code, SQL and settings | | Claude | automatic tests, drills | not yet |
 | Tests, drill, security check, backup script | | Claude | they run on GitHub | not yet |
+| Experiments, detective game and [Footprints page](FOOTPRINTS.md) | asked for them | Claude built and wrote them | automatic tests | not yet |
 | Fault drills and [incident reports](incident-reports/README.md) | | Claude ran and wrote them | stored data | not yet |
 | Documents and diagrams | | Claude, first version | links are tested | not yet |
 | [Own drills on an own computer](LEARNING_JOURNAL.md) | open | guide by Claude | | not yet |
@@ -25,8 +26,9 @@ This page separates what is mine, what is not, and what I still have to check.
 Automatic tests show that the code does what Claude expected. They do not show that a person
 understood it. That is why the two columns are separate.
 
-The code also had real defects. The most serious one, a single message that could stop the monitor, is
-described in [incident 4](incident-reports/04-bad-message-crash.md).
+The code also had real defects. The two most serious ones are a single message that could stop the
+monitor ([incident 4](incident-reports/04-bad-message-crash.md)), and readings that disappeared although
+ten drills had passed ([incident 5](incident-reports/05-the-lucky-test.md)).
 
 ## Notes in the code
 

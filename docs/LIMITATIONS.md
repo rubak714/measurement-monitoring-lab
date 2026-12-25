@@ -18,6 +18,8 @@
 - The flag `stale` works because these instruments have a sample counter. Many real ones do not.
 - After a start or a reconnect the monitor waits 15 seconds before it judges anything.
 
+- A gateway keeps its waiting readings in one file. If its disk is full or broken, they are lost.
+
 ## What is missing for real use
 
 | Missing | Why it matters | A first step |
