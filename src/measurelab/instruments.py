@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Simulated instruments that speak real Modbus TCP.
 
 Every instrument listens on its own port and offers six holding registers:
@@ -22,7 +22,7 @@ from .health import alive, start_logging
 
 log = logging.getLogger(__name__)
 
-# Rubaiya explains: Imagine six little boxes on a shelf. If you ask politely for boxes 0 to 5, the
+# I picture six little boxes on a shelf. If you ask politely for boxes 0 to 5, the
 # instrument reads out what is inside. That is all Modbus does.
 REGISTER_COUNT = 6
 
@@ -57,8 +57,8 @@ class SimulatedInstrument:
 
     def measure(self, now):
         """Return (value, status word, sample counter, serial number)."""
-        # Rubaiya explains: A stopped clock still shows a time. It even looks right. This is the
-        # fault where the instrument falls asleep and keeps repeating its last answer.
+        # I compare it with a stopped clock, which still shows a time. It even looks right. This is
+        # the fault where the instrument falls asleep and keeps repeating its last answer.
         if self.frozen:
             return self.frozen
         spec = self.spec
