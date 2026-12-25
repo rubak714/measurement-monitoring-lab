@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """The gateway: reads instruments over Modbus TCP and sends the readings on over MQTT.
 
 If the broker is away, the gateway keeps the readings and delivers them later.
@@ -21,7 +21,7 @@ from .health import alive, start_logging
 
 log = logging.getLogger(__name__)
 
-# Rubaiya explains: The gateway is an interpreter between two people. The instruments only speak
+# I see the gateway as an interpreter between two people. The instruments only speak
 # Modbus, the server only speaks MQTT, and the gateway stands in the middle and translates.
 BUFFER_SIZE = 10_000   # oldest readings are dropped first when the buffer is full
 
@@ -55,8 +55,8 @@ def read_instrument(host, port, timeout=0.5, trace=None):
         client.close()
 
 
-# Rubaiya explains: When the post office is closed, you do not throw your letters away. You keep
-# them in a bag and hand them in when it opens, oldest letter first.
+# When the post office is closed, I do not throw my letters away. I keep them in a bag and hand
+# them in when it opens, oldest letter first.
 class Outbox:
     """Send now if possible, otherwise keep the message and mark it as buffered."""
 
