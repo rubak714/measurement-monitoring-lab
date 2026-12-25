@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Shared settings: the equipment register, the timing values and the fault file.
 """
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-# Rubaiya explains: This file is the class register. It knows every child by name, where each one
+# I think of this file as the class register. It knows every child by name, where each one
 # sits, and what is normal for each of them.
 
 POLL_SECONDS = 2.0        # how often a gateway reads each instrument
