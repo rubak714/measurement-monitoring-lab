@@ -13,17 +13,17 @@ Six simulated instruments, two gateways, MQTT, SQL and Grafana, on one computer 
 > accredited laboratory behind this project. An AI assistant wrote most of it, and I say
 > [exactly which parts](docs/AI_ASSISTANCE.md).
 
-**In a hurry?** Look at the [results](#results), one [incident report](docs/incident-reports/02-temperature-drift.md)
+⏱️ **In a hurry?** Look at the [results](#-results), one [incident report](docs/incident-reports/02-temperature-drift.md)
 and the [troubleshooting tree](docs/TROUBLESHOOTING.md).
 
-| Understand | Use | Check |
+| 🔎 Understand | 🛠️ Use | ✅ Check |
 |---|---|---|
-| [The problem](#the-problem) | [Start it](#start-it) | [Results](#results) |
-| [How it works](#how-it-works) | [Break something](#break-something) | [Tests](#tests) |
-| [Decisions](#decisions-and-their-price) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Security](#security) |
-| [What went wrong](#what-went-wrong-on-the-way) | [Backup](docs/procedures/07-backup-and-restore.md) | [Limits](#limits-and-next-steps) |
+| [The problem](#-the-problem) | [Start it](#-start-it) | [Results](#-results) |
+| [How it works](#-how-it-works) | [Break something](#-break-something) | [Tests](#-tests) |
+| [Decisions](#-decisions-and-their-price) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Security](#-security) |
+| [What went wrong](#-what-went-wrong-on-the-way) | [Backup](docs/procedures/07-backup-and-restore.md) | [Limits](#-limits-and-next-steps) |
 
-## The problem
+## 🧭 The problem
 
 I chose this topic because it connects IT infrastructure with measurement technology. The problem behind
 it is simple: a wrong measurement often looks right:
@@ -42,13 +42,9 @@ silently, and end every incident with a written cause and action.
 
 **Not a goal:** controlling machines, replacing calibration, or running in production.
 
-## How it works
+## 🧩 How it works
 
-```mermaid
-flowchart LR
-  I["6 instruments"] -- "Modbus TCP" --> G["2 gateways"] -- "MQTT" --> B["broker"]
-  B --> M["monitor"] -- "SQL" --> D[("PostgreSQL")] --> F["Grafana"]
-```
+![Block diagram: six instruments, two gateways, broker, monitor, PostgreSQL and Grafana, and the six questions the monitor asks about every reading](docs/diagrams/how-it-works.svg)
 
 | Part | Job |
 |---|---|
@@ -60,7 +56,7 @@ flowchart LR
 
 Network plan, message sequence and the life of an incident: [architecture](docs/ARCHITECTURE.md)
 
-## Start it
+## 🚀 Start it
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose. The lab was tested on
 Linux. Windows and macOS should work the same way with Docker Desktop, but I have not tried that yet.
@@ -75,7 +71,7 @@ docker compose up -d --build --wait
 
 The dashboard is at <http://localhost:3000>. It only listens on your own computer.
 
-## Break something
+## 💥 Break something
 
 ```bash
 ./lab fault VOLT-01 stale     # the instrument freezes, its value still looks healthy
@@ -102,7 +98,7 @@ The first broken step is 'fresh'. Start there.
 `./lab fault list` shows all faults. You can also stop a real service, for example with
 `docker compose kill gateway-b`.
 
-## Results
+## 📊 Results
 
 <!-- results:start -->
 | Question | Result |
@@ -121,7 +117,7 @@ The drill script writes these numbers, nobody types them. The faults and the rul
 together, so the table shows that the system works as designed. It is no promise for a real
 laboratory. Details: [results of the drill](docs/results.md)
 
-## Tests
+## 🧪 Tests
 
 | Level | What it checks | Command |
 |---|---|---|
@@ -133,7 +129,7 @@ laboratory. Details: [results of the drill](docs/results.md)
 GitHub runs all of them on every push to `main`. What passed, and what could not be tested:
 [test results](docs/TEST_RESULTS.md)
 
-## Decisions and their price
+## 🧠 Decisions and their price
 
 | Decision | Why | The price |
 |---|---|---|
@@ -146,7 +142,7 @@ GitHub runs all of them on every push to `main`. What passed, and what could not
 The reasons for MQTT, PostgreSQL, Grafana and Docker Compose, and the alternatives:
 [technical decisions](docs/TECHNICAL_DECISIONS.md)
 
-## What went wrong on the way
+## 🐞 What went wrong on the way
 
 These are real defects that were found and fixed in this project:
 
@@ -158,13 +154,13 @@ These are real defects that were found and fixed in this project:
 | Every restart of the monitor blamed the broker | reading the log after a restore | no judgement in the first 15 seconds |
 | The dashboard drew a line across missing data | looking at the picture | gaps are shown as gaps |
 
-## Security
+## 🔒 Security
 
 Separate accounts for every sender and reader, separate networks for instruments and servers, no
 service open to the outside, no passwords in the repository. MQTT is not encrypted, so this lab
 belongs on one computer. More: [security notes](SECURITY.md)
 
-## What it has to do with real work
+## 🏭 What it has to do with real work
 
 | In this lab | In a laboratory or company |
 |---|---|
@@ -174,24 +170,24 @@ belongs on one computer. More: [security notes](SECURITY.md)
 | Compare two thermometers | intermediate checks between calibrations |
 | Backup that has been restored once | IT operations |
 
-Two pages for the background: [measurement basics](docs/measurement-basics.md) and
+📚 Two pages for the background: [measurement basics](docs/measurement-basics.md) and
 [ideas borrowed from accredited laboratories](docs/accredited-lab-ideas.md)
 
-## Limits and next steps
+## 🚧 Limits and next steps
 
 The most important limits: drift is only found where two instruments measure the same thing, nothing
 sends a message to a phone, and MQTT is not encrypted. The [full list](docs/LIMITATIONS.md) also says
 what real use would need. The [next idea](docs/next-ideas.md) is one real sensor.
 
-## Who made this
+## 🙋 Who made this
 
-I am Rubaiya. I chose the topic, the technologies and the honesty rules. Claude, an AI assistant,
+I am Rubaiya. I chose the topic, the technologies and the limits. Claude, an AI assistant,
 designed and wrote the code, the tests and the first version of the documents. What I have personally
 run and reviewed is recorded in my [learning journal](docs/LEARNING_JOURNAL.md) and in
 [AI assistance](docs/AI_ASSISTANCE.md).
 
 <details>
-<summary>Folders in this repository</summary>
+<summary>📁 Folders in this repository</summary>
 
 ```
 src/measurelab/     instruments, gateway, rules, monitor, lab command
@@ -205,7 +201,7 @@ docs/               architecture, decisions, procedures, incident reports
 </details>
 
 <details>
-<summary>Sources</summary>
+<summary>📖 Sources</summary>
 
 - [Modbus specifications](https://www.modbus.org/)
 - [MQTT 3.1.1 standard](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html)
