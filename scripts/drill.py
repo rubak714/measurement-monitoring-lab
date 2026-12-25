@@ -17,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
-# I call this a fire drill. We ring the alarm on purpose, on a quiet day, and look at
+# I call this a fire drill. I ring the alarm on purpose, on a quiet day, and look at
 # the clock. A good drill also checks that nobody rings the bell when there is no fire.
 DETECT_LIMIT = 60
 RECOVER_LIMIT = 100
@@ -185,7 +185,7 @@ def results_page(rounds, noticed, outages, wrong, missed, bad, incidents):
     for name, values in sorted(noticed.items(), key=lambda item: median(item[1])):
         lines.append(f"| `{name}` | {min(values):.0f} s | {median(values):.0f} s "
                      f"| {max(values):.0f} s |")
-    lines += ["", "## Run it yourself", "", "```bash",
+    lines += ["", "## Run it again", "", "```bash",
               f"python scripts/drill.py --rounds {rounds} --write docs/results.md", "```", ""]
     return "\n".join(lines)
 

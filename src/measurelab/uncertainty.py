@@ -2,7 +2,7 @@
 """A small measurement uncertainty calculation, for learning.
 
 It follows the basic idea of the GUM (the international guide on uncertainty):
-combine what the scatter tells us with what the data sheet tells us.
+combine what the scatter says with what the data sheet says.
 """
 
 import math

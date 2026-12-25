@@ -48,7 +48,7 @@ CODES = {
 }
 
 
-# What we remember about one instrument. Without a memory we could never notice a repetition.
+# What I remember about one instrument. Without a memory I could never notice a repetition.
 @dataclass
 class InstrumentState:
     last_seen: float | None = None
@@ -87,14 +87,14 @@ def _judge(spec, state, reading, clock_ok):
     # Has the little counter moved since last time? If not, this is yesterday's newspaper.
     repeated = reading["counter"] == state.counter
     state.counter = reading["counter"]
-    # First question: is this even the instrument we think it is?
+    # First question: is this even the instrument I think it is?
     if reading["serial"] != spec.serial:
         return "wrong_device"
     if reading["status"] != 0 or reading["value"] is None:
         return "sensor_fault"
     if repeated:
         return "stale"
-    # Now we have a fresh number from the right instrument. Is it possible at all?
+    # Now I have a fresh number from the right instrument. Is it possible at all?
     value = reading["value"]
     if not spec.min <= value <= spec.max:
         return "out_of_range"

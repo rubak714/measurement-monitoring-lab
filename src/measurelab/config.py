@@ -15,7 +15,7 @@ import yaml
 POLL_SECONDS = 2.0        # how often a gateway reads each instrument
 HEARTBEAT_SECONDS = 5.0   # how often a gateway says "I am alive"
 
-# These are the tricks we can play on the lab. The left word is what you type.
+# These are the tricks I can play on the lab. The left word is what I type.
 INSTRUMENT_FAULTS = {
     "offline": "the instrument refuses connections, like a unit without power on its interface",
     "timeout": "the instrument accepts the connection but never answers",

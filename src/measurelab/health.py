@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 # I compare it with a baby monitor. Silence can mean that everything is fine or that the
-# battery is empty. So we ask for a small sound every few seconds.
+# battery is empty. So I ask for a small sound every few seconds.
 SIGN_OF_LIFE = Path("/tmp/alive")
 TOO_OLD_SECONDS = 20
 
@@ -33,7 +33,7 @@ def start_logging():
     logging.Formatter.converter = time.gmtime
     logging.basicConfig(stream=sys.stdout, level=logging.INFO, datefmt="%Y-%m-%dT%H:%M:%SZ",
                         format="%(asctime)s %(levelname)-7s %(message)s")
-    # This library writes raw bytes on every failed read. Our incident already says it better.
+    # This library writes raw bytes on every failed read. The incident already says it better.
     logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
 
 

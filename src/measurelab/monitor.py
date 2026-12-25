@@ -86,9 +86,9 @@ class Monitor:
     def handle(self, db, topic, payload, retained, received):
         """Handle one message. Broken messages are reported and skipped."""
         try:
-            # The address on the letter tells us who sent it: lab / gateway / instrument.
+            # The address on the letter tells me who sent it: lab / gateway / instrument.
             _, gateway, name = topic.split("/")
-            if name == "receipt":   # our own words, coming back to us
+            if name == "receipt":   # the own words of the monitor, coming back
                 return
             if name == "status":
                 self.handle_status(db, gateway, parse_status(payload), retained, received)
@@ -118,7 +118,7 @@ class Monitor:
             return
         before = copy.deepcopy(state)
         clock_ok = abs(self.gateways[spec.gateway].clock_error) <= 5
-        # Ask the rules: can we trust this number?
+        # Ask the rules: can I trust this number?
         flag = judge(spec, state, message, clock_ok)
         try:
             db.execute(
@@ -128,14 +128,14 @@ class Monitor:
                 (name, message["ts"], received, message.get("value"), flag,
                  message["buffered"]))
         except psycopg.OperationalError:
-            self.instruments[name] = before   # forget it, we will see this message again
+            self.instruments[name] = before   # forget it, I will see this message again
             raise
         self.seen[name].append(message["ts"])
         # Only now, with the reading safely in the database, the gateway may forget it.
         self.confirm(spec.gateway, name, message["ts"])
 
     def evaluate(self, db):
-        """Compare the problems we see now with the active incidents in the database."""
+        """Compare the problems seen now with the active incidents in the database."""
         db.execute("""INSERT INTO monitor_heartbeat VALUES (true, now())
                       ON CONFLICT (only_row) DO UPDATE SET seen_at = now()""")
         if time.time() < self.quiet_until:
@@ -154,7 +154,7 @@ class Monitor:
                    VALUES (%s, %s, %s, %s, %s)""",
                 (*key, CODES[problem.code][0], problem.evidence, ", ".join(problem.affected)))
             log.warning("OPEN %s %s: %s", problem.code, problem.subject, problem.evidence)
-        # Trouble in the notebook that we can no longer see. The guard notes the time. The reason
+        # Trouble in the notebook that I can no longer see. The guard notes the time. The reason
         # still has to come from a person.
         for key in active.keys() - problems.keys():
             db.execute("UPDATE incidents SET cleared_at = now() WHERE id = %s", (active[key],))

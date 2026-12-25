@@ -91,7 +91,7 @@ def main():
          python("instruments", REACH, "db", "5432") == "closed"),
         ("S10", "only Grafana is published, and only on this computer",
          published_ports() == {"127.0.0.1:3000"}),
-        ("S11", "our own services do not run as root",
+        ("S11", "the services of the lab itself do not run as root",
          all(compose("exec", "-T", name, "id", "-u") != "0"
              for name in ("instruments", "gateway-a", "gateway-b", "monitor", "laptop"))),
     ]

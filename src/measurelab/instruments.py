@@ -22,7 +22,7 @@ from .health import alive, start_logging
 
 log = logging.getLogger(__name__)
 
-# I picture six little boxes on a shelf. If you ask politely for boxes 0 to 5, the
+# I picture six little boxes on a shelf. If I ask politely for boxes 0 to 5, the
 # instrument reads out what is inside. That is all Modbus does.
 REGISTER_COUNT = 6
 
@@ -86,7 +86,7 @@ class SimulatedInstrument:
 def answer(request, registers):
     """Build the Modbus answer for one request (function code, address, count)."""
     function, address, count = struct.unpack(">BHH", request[:5])
-    # We only know one kind of question: "please read your boxes".
+    # It only knows one kind of question: "please read your boxes".
     if function != 3:
         return struct.pack(">BB", function | 0x80, 1)   # illegal function
     if count < 1 or address + count > REGISTER_COUNT:
@@ -147,7 +147,7 @@ def main():
         for instrument in instruments:
             name = instrument.spec.id
             instrument.set_fault(faults.get(name), time.time())
-            # Offline means that the door is locked. So we really close the port.
+            # Offline means that the door is locked. So the program really close the port.
             should_listen = instrument.fault != "offline"
             if should_listen and name not in servers:
                 servers[name] = start_server(instrument)

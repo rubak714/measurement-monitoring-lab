@@ -300,7 +300,7 @@ def cmd_incident(args):
 def cmd_close(args):
     """Close an incident. This works only after the problem is gone."""
     with database() as db:
-        # You cannot close a case while the problem is still there.
+        # Nobody can close a case while the problem is still there.
         done = db.execute(
             """UPDATE incidents SET closed_at = now(), closed_by = %s, cause = %s, action = %s
                WHERE id = %s AND cleared_at IS NOT NULL AND closed_at IS NULL""",

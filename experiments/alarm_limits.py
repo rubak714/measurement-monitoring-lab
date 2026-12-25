@@ -167,7 +167,7 @@ def page(rows, in_a_row, data_sheet):
         "can hurt somebody, waiting is the wrong idea from the start.", "",
         "This assumes that lost answers are independent. On a bad cable they come in groups, and then",
         "three in a row happens much more often.", "",
-        "## Run it yourself", "", "```bash", "pip install -r requirements.txt",
+        "## Run it again", "", "```bash", "pip install -r requirements.txt",
         "python experiments/alarm_limits.py", "```", ""]
     return "\n".join(lines)
 
