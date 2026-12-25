@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Is this service still working, or is it only still running?
 
 Every service touches a small file after each round of work. Docker looks at the age of the file.
@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-# Rubaiya explains: Imagine a baby monitor. Silence can mean that everything is fine or that the
+# I compare it with a baby monitor. Silence can mean that everything is fine or that the
 # battery is empty. So we ask for a small sound every few seconds.
 SIGN_OF_LIFE = Path("/tmp/alive")
 TOO_OLD_SECONDS = 20
