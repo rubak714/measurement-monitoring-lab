@@ -1,8 +1,7 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """The gateway: reads instruments over Modbus TCP and sends the readings on over MQTT.
 
 If the broker is away, the gateway keeps the readings and delivers them later.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import json
@@ -19,6 +18,8 @@ from pymodbus.exceptions import ConnectionException, ModbusException
 
 from .config import HEARTBEAT_SECONDS, POLL_SECONDS, load_register, read_faults
 
+# Rubaiya explains: The gateway is an interpreter between two people. The instruments only speak
+# Modbus, the server only speaks MQTT, and the gateway stands in the middle and translates.
 BUFFER_SIZE = 10_000   # oldest readings are dropped first when the buffer is full
 
 
@@ -33,11 +34,13 @@ def read_instrument(host, port, timeout=0.5, trace=None):
     """
     client = ModbusTcpClient(host, port=port, timeout=timeout, retries=0, trace_packet=trace)
     try:
+        # Knock on the door. If nobody opens, there is no point in asking a question.
         if not client.connect():
             return {"error": "no_connection"}
         reply = client.read_holding_registers(0, count=6)
         if reply.isError():
             return {"error": "modbus_error"}
+        # Six boxes come back. Put them together again into four things we understand.
         value, status, counter, serial = struct.unpack(
             ">fHHI", struct.pack(">6H", *reply.registers))
         return {
@@ -52,6 +55,8 @@ def read_instrument(host, port, timeout=0.5, trace=None):
         client.close()
 
 
+# Rubaiya explains: When the post office is closed, you do not throw your letters away. You keep
+# them in a bag and hand them in when it opens, oldest letter first.
 class Outbox:
     """Send now if possible, otherwise keep the message and mark it as buffered."""
 
@@ -67,6 +72,7 @@ class Outbox:
             self.waiting.append((topic, {**message, "buffered": True}))
 
     def flush(self):
+        # Empty the bag from the front, so that the order stays right.
         while self.waiting:
             self.publish(*self.waiting.popleft())
 
@@ -97,9 +103,11 @@ def main():
                          "waiting": len(outbox.waiting)}
             client.publish(status_topic, json.dumps(heartbeat), qos=0, retain=True)
             next_heartbeat = started + HEARTBEAT_SECONDS
+        # Walk the round: ask every instrument one after the other.
         for item in mine:
             reading = {"ts": time.time() + clock_error, **read_instrument(item.host, item.port)}
             outbox.send(f"lab/{name}/{item.id}", reading, client.is_connected())
+        # Sleep only for the time that is left, so the round starts every 2 seconds.
         time.sleep(max(0.0, POLL_SECONDS - (time.monotonic() - started)))
 
 
