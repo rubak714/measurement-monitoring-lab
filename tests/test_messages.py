@@ -1,4 +1,4 @@
-"""Tests written by Claude (AI). Idea and direction: Rubaiya."""
+"""I set the idea and the direction. Claude, an AI assistant, wrote these tests. (Rubaiya)"""
 
 import json
 
