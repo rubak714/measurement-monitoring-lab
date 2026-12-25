@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """The technician's laptop: look at the lab, switch faults on, and write things down.
 """
 
@@ -23,7 +23,7 @@ from .rules import CODES
 from .uncertainty import uncertainty_budget
 
 
-# Rubaiya explains: This is the toolbox. Every command is one tool, and each does one small job.
+# This is my toolbox. Every command is one tool, and each does one small job.
 def database():
     return psycopg.connect(autocommit=True, connect_timeout=3)
 
@@ -210,8 +210,8 @@ def cmd_check(args):
         return bool(row and row[0] == "good" and row[1] < 15), \
             f"last reading: flag {row and row[0]}, {row and row[1]} s old"
 
-    # Rubaiya explains: When a lamp stays dark you check the plug, then the switch, then the bulb.
-    # Same here. We walk along the path and stop at the first thing that does not work.
+    # When a lamp stays dark I check the plug, then the switch, then the bulb.
+    # Same here. I walk along the path and stop at the first thing that does not work.
     steps = [("name", resolves), ("port", tcp), ("protocol", modbus), ("identity", identity),
              ("value", health), ("fresh", fresh), ("broker", broker),
              ("gateway", gateway), ("stored", stored)]
