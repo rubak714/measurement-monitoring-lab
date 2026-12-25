@@ -1,0 +1,114 @@
+# Two networks, like in a real building:
+#   field : instruments and gateways
+#   it    : broker, database, monitor, Grafana
+# Only the gateways stand in both, and the technician's laptop can plug in anywhere.
+
+name: measurement-lab
+
+x-python: &python
+  build: .
+  image: measurement-lab
+  init: true
+  restart: unless-stopped
+
+services:
+  instruments:
+    <<: *python
+    command: python -m measurelab.instruments
+    volumes: [state:/state]
+    networks: [field]
+
+  gateway-a: &gateway
+    <<: *python
+    command: python -m measurelab.gateway
+    environment:
+      GATEWAY_NAME: gateway-a
+      GATEWAY_PASSWORD: ${GATEWAY_A_PASSWORD:?copy .env.example to .env first}
+    volumes: [state:/state]
+    networks: [field, it]
+    depends_on: [instruments, broker]
+
+  gateway-b:
+    <<: *gateway
+    environment:
+      GATEWAY_NAME: gateway-b
+      GATEWAY_PASSWORD: ${GATEWAY_B_PASSWORD:?copy .env.example to .env first}
+
+  broker:
+    image: eclipse-mosquitto:2
+    command: sh /config/start.sh
+    restart: unless-stopped
+    environment:
+      GATEWAY_A_PASSWORD: ${GATEWAY_A_PASSWORD}
+      GATEWAY_B_PASSWORD: ${GATEWAY_B_PASSWORD}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+    volumes:
+      - ./config/mosquitto:/config:ro
+      - broker-data:/mosquitto/data
+    networks: [it]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: lab
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - db-data:/var/lib/postgresql/data
+    networks: [it]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U lab
+      interval: 3s
+      retries: 20
+
+  monitor:
+    <<: *python
+    command: python -m measurelab.monitor
+    environment: &database
+      PGHOST: db
+      PGUSER: lab
+      PGDATABASE: lab
+      PGPASSWORD: ${DB_PASSWORD}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+    networks: [it]
+    depends_on:
+      db: {condition: service_healthy}
+      broker: {condition: service_started}
+
+  laptop:
+    <<: *python
+    command: sleep infinity
+    environment: *database
+    volumes: [state:/state]
+    networks: [field, it]
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/lab.json
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/dashboards:ro
+    networks: [it]
+    depends_on:
+      db: {condition: service_healthy}
+
+networks:
+  field:
+  it:
+
+volumes:
+  state:
+  broker-data:
+  db-data:

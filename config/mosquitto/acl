@@ -1,0 +1,6 @@
+# A gateway may only write below its own name.
+pattern write lab/%u/#
+
+# The monitor may read everything and write nothing.
+user monitor
+topic read lab/#
