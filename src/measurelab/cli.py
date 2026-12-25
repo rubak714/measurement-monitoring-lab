@@ -19,6 +19,7 @@ from .config import (
     write_faults,
 )
 from .gateway import read_instrument
+from .mystery import cmd_mystery
 from .rules import CODES
 from .uncertainty import uncertainty_budget
 
@@ -392,6 +393,7 @@ def build_parser():
     uncertainty = add("uncertainty", cmd_uncertainty)
     uncertainty.add_argument("instrument")
     uncertainty.add_argument("--readings", type=int, default=30)
+    add("mystery", cmd_mystery).add_argument("--case", type=int, help="play a case by its number")
     return parser
 
 
