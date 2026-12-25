@@ -1,3 +1,4 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """Simulated instruments that speak real Modbus TCP.
 
 Every instrument listens on its own port and offers six holding registers:
@@ -6,8 +7,6 @@ Every instrument listens on its own port and offers six holding registers:
     2         status word, 0 means healthy and 1 means sensor circuit open
     3         sample counter, goes up once per second while the instrument works
     4 and 5   serial number, 32 bit integer, high word first
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import math
@@ -19,11 +18,14 @@ import time
 
 from .config import load_register, read_faults
 
+# Rubaiya explains: Imagine six little boxes on a shelf. If you ask politely for boxes 0 to 5, the
+# instrument reads out what is inside. That is all Modbus does.
 REGISTER_COUNT = 6
 
 
 def true_value(instrument_id, now):
     """The invented physical truth. Both chamber thermometers share the same one."""
+    # A slow wave, so the numbers move like a room that warms up and cools down.
     if instrument_id.startswith("TEMP"):
         return 23.0 + 1.5 * math.sin(now / 300)
     return {
@@ -51,9 +53,12 @@ class SimulatedInstrument:
 
     def measure(self, now):
         """Return (value, status word, sample counter, serial number)."""
+        # Rubaiya explains: A stopped clock still shows a time. It even looks right. This is the
+        # fault where the instrument falls asleep and keeps repeating its last answer.
         if self.frozen:
             return self.frozen
         spec = self.spec
+        # Nobody measures the same thing twice and gets exactly the same number.
         value = random.gauss(true_value(spec.id, now), spec.accuracy / 6)
         status, serial = 0, spec.serial
         if self.fault == "sensor_open":
@@ -62,6 +67,7 @@ class SimulatedInstrument:
             value = spec.max + 0.2 * (spec.max - spec.min)
         elif self.fault == "spike" and random.random() < 0.4:
             value += 5 * spec.max_step
+        # Drift is a clock that loses a little every day. No single look at it seems wrong.
         elif self.fault == "drift":
             value += 0.05 * spec.max_step * (now - self.fault_since)
         elif self.fault == "wrong_device":
@@ -76,6 +82,7 @@ class SimulatedInstrument:
 def answer(request, registers):
     """Build the Modbus answer for one request (function code, address, count)."""
     function, address, count = struct.unpack(">BHH", request[:5])
+    # We only know one kind of question: "please read your boxes".
     if function != 3:
         return struct.pack(">BB", function | 0x80, 1)   # illegal function
     if count < 1 or address + count > REGISTER_COUNT:
@@ -102,6 +109,7 @@ class ModbusHandler(socketserver.BaseRequestHandler):
                     return
                 request = self.receive(length - 1)
                 if self.server.instrument.fault == "timeout":
+                    # The door is open, somebody is home, and nobody says a word.
                     continue   # heard the question, stays silent
                 body = answer(request, self.server.instrument.registers(time.time()))
                 header = struct.pack(">HHHB", transaction, 0, len(body) + 1, unit)
@@ -134,6 +142,7 @@ def main():
         for instrument in instruments:
             name = instrument.spec.id
             instrument.set_fault(faults.get(name), time.time())
+            # Offline means that the door is locked. So we really close the port.
             should_listen = instrument.fault != "offline"
             if should_listen and name not in servers:
                 servers[name] = start_server(instrument)
