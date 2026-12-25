@@ -12,6 +12,7 @@
 
 - Drift is found only for TEMP-01, because only the chamber temperature is measured twice. For
   humidity, pressure, voltage and current, slow drift would stay invisible.
+- The limit for the comparison is 0.5 °C, so a smaller difference is not reported.
 - The comparison says that two thermometers disagree. It cannot say which one is wrong.
 - The first readings of a drift are stored as `good`. A person has to mark that time window.
 - The flag `stale` works because these instruments have a sample counter. Many real ones do not.

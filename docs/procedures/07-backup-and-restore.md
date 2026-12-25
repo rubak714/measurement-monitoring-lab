@@ -31,7 +31,7 @@ python scripts/backup.py save
 python scripts/backup.py restore backups/FILE.dump --yes
 ```
 
-The monitor stops during the restore. The broker keeps new readings for it.
+The monitor stops during the restore. The gateways keep new readings for it.
 
 ## Prove it
 

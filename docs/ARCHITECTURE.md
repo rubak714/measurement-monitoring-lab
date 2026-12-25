@@ -22,7 +22,7 @@ flowchart LR
 | Service | Job | Code or settings |
 |---|---|---|
 | `instruments` | answers Modbus questions, can play eight faults | [`instruments.py`](../src/measurelab/instruments.py) |
-| `gateway-a`, `gateway-b` | read three instruments each, keep readings while the broker is away | [`gateway.py`](../src/measurelab/gateway.py) |
+| `gateway-a`, `gateway-b` | read three instruments each, keep every reading until it is stored | [`gateway.py`](../src/measurelab/gateway.py), [`outbox.py`](../src/measurelab/outbox.py) |
 | `broker` | passes messages on and checks who may write where | [`mosquitto/`](../infrastructure/mosquitto/acl) |
 | `monitor` | refuses broken messages, flags readings, opens and clears incidents | [`messages.py`](../src/measurelab/messages.py), [`rules.py`](../src/measurelab/rules.py), [`monitor.py`](../src/measurelab/monitor.py) |
 | `db` | readings, incidents, equipment register and its history | [`01-schema.sql`](../infrastructure/postgres/01-schema.sql) |
@@ -58,8 +58,8 @@ flowchart TB
 
 | Who | May do | May not do |
 |---|---|---|
-| `gateway-a` | write below `lab/gateway-a/` | write as another gateway, read other topics |
-| `monitor` on the broker | read below `lab/` | write anything |
+| `gateway-a` | write below `lab/gateway-a/`, read its own receipts | write as another gateway, read other topics |
+| `monitor` on the broker | read below `lab/`, write receipts | write readings |
 | `grafana_reader` in the database | read | change or delete |
 | anybody without a password | | connect to the broker |
 
@@ -77,11 +77,14 @@ sequenceDiagram
   participant D as Database
   G->>I: Read registers 0 to 5
   I-->>G: value, status, counter, serial number
+  G->>G: write the reading into a file
   G->>B: JSON with the gateway time
   B->>M: the same message
   M->>M: Is the message well formed?
   M->>M: Which flag does the reading get?
   M->>D: store value, flag and both times
+  M-->>G: receipt, through the broker
+  G->>G: delete the copy
   Note over M,D: every 2 seconds the monitor also looks for problems
   M->>D: open or clear incidents
 ```
@@ -102,10 +105,11 @@ field.
 
 | What stops | Who keeps the data | What is lost |
 |---|---|---|
-| broker | each gateway, up to 10 000 messages in memory | nothing, as long as the gateway keeps running |
-| monitor | the broker, up to 20 000 messages | nothing |
-| database | the monitor, in memory | nothing, as long as the monitor keeps running |
-| gateway | nobody | everything that was not measured in that time |
+| broker, monitor or database, alone or together | each gateway, up to 10 000 readings in a file | nothing for almost two hours, then the oldest first |
+| gateway | its file survives a restart | only what was not measured in that time |
+
+The gateway deletes a reading only after the monitor has stored it. Why the receipt of the broker is not
+enough: [the test that passed by luck](incident-reports/05-the-lucky-test.md)
 
 ## The life of an incident
 

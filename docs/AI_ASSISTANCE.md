@@ -11,7 +11,7 @@ This page separates what is mine, what is not, and what I still have to check.
 | Technology stack, 0 € budget, simulated data | chose it | an AI assistant suggested it | | yes, own choice |
 | Rule: no claim of real maintenance or calibration experience | set it | | | yes, own rule |
 | Asked for measured results, engineering documentation and an open AI statement | asked for it | | | yes, own request |
-| Architecture and [decisions 0002 to 0006](TECHNICAL_DECISIONS.md) | | Claude | drills | not yet |
+| Architecture and [decisions 0002 to 0007](TECHNICAL_DECISIONS.md) | | Claude | drills | not yet |
 | Python code, SQL and settings | | Claude | automatic tests, drills | not yet |
 | Tests, drill, security check, backup script | | Claude | they run on GitHub | not yet |
 | Fault drills and [incident reports](incident-reports/README.md) | | Claude ran and wrote them | stored data | not yet |

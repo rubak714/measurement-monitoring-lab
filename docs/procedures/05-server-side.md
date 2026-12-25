@@ -17,8 +17,8 @@
 
 ## What happens to the data?
 
-- **Broker away:** the gateways keep readings in memory and deliver them later.
-- **Database away:** the monitor keeps the messages in memory and waits.
-- **Monitor away:** the broker keeps up to 20 000 messages for it.
+Whatever stops here, the gateways keep every reading in a file until the monitor confirms that it is
+stored. There is room for almost two hours. `docker compose logs gateway-a` shows how many readings
+were waiting after a restart.
 
 `./lab report` counts the readings that a gateway delivered late.
