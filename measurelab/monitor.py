@@ -1,6 +1,5 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """The monitor: receives readings, judges them, stores them and opens incidents.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import copy
@@ -15,6 +14,8 @@ import psycopg
 from .config import load_register
 from .rules import CODES, GatewayState, InstrumentState, find_problems, judge
 
+# Rubaiya explains: The monitor is the night guard. It writes everything into the big notebook,
+# and it rings the bell when something is wrong. It does not repair anything.
 GRACE_SECONDS = 15   # after a start or a reconnect, give everybody time to come back
 
 
@@ -50,6 +51,7 @@ class Monitor:
         self.register = register
         self.instruments = {name: InstrumentState() for name in register}
         self.gateways = {item.gateway: GatewayState() for item in register.values()}
+        # The letter box. One thread puts letters in, the other one takes them out.
         self.inbox = queue.Queue()
         self.broker_connected = False
         self.quiet_until = time.time() + GRACE_SECONDS
@@ -75,6 +77,7 @@ class Monitor:
     def handle(self, db, topic, payload, retained, received):
         """Handle one message. Broken messages are reported and skipped."""
         try:
+            # The address on the letter tells us who sent it: lab / gateway / instrument.
             _, gateway, name = topic.split("/")
             message = json.loads(payload)
             if name == "status":
@@ -101,6 +104,7 @@ class Monitor:
         spec, state = self.register[name], self.instruments[name]
         before = copy.deepcopy(state)
         clock_ok = abs(self.gateways[spec.gateway].clock_error) <= 5
+        # Ask the rules: can we trust this number?
         flag = judge(spec, state, message, clock_ok)
         state.last_seen = received
         try:
@@ -126,6 +130,7 @@ class Monitor:
             self.broker_connected, parked)}
         active = {(code, subject): number for number, code, subject in db.execute(
             "SELECT id, code, subject FROM incidents WHERE cleared_at IS NULL")}
+        # New trouble that is not in the notebook yet.
         for key in problems.keys() - active.keys():
             problem = problems[key]
             db.execute(
@@ -133,6 +138,8 @@ class Monitor:
                    VALUES (%s, %s, %s, %s, %s)""",
                 (*key, CODES[problem.code][0], problem.evidence, ", ".join(problem.affected)))
             print(f"OPEN    {problem.code} {problem.subject}: {problem.evidence}", flush=True)
+        # Trouble in the notebook that we can no longer see. The guard notes the time. The reason
+        # still has to come from a person.
         for key in active.keys() - problems.keys():
             db.execute("UPDATE incidents SET cleared_at = now() WHERE id = %s", (active[key],))
             print(f"CLEARED {key[0]} {key[1]}", flush=True)
