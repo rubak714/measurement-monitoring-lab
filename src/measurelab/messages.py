@@ -1,15 +1,15 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """Check every MQTT message before anybody works with it.
 
 A message comes from another machine, so it can contain anything. Before this file existed,
 a single timestamp like "yesterday" could crash the monitor. The story is in
-docs/incidents/04-bad-message-crash.md.
+docs/incident-reports/04-bad-message-crash.md.
 """
 
 import json
 import math
 
-# Rubaiya explains: This is the doorman. Everybody has to show a ticket. A wrong ticket is turned
+# I think of this file as the doorman. Everybody has to show a ticket. A wrong ticket is turned
 # away at the door, and the party inside goes on.
 ERRORS = {"no_connection", "timeout", "modbus_error"}
 LATEST_TIME = 4_102_444_800   # the year 2100, later than any honest timestamp
