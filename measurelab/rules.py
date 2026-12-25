@@ -1,14 +1,15 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """The thinking part: is this reading valid, and what is most likely broken?
 
 Nothing in this file touches the network or the database, so every rule is easy to test.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 from collections import deque
 from dataclasses import dataclass, field
 from statistics import median
 
+# Rubaiya explains: Think of a school nurse. One cough is written down. Three coughs in a row need a
+# closer look. And if a whole class coughs, the nurse checks the classroom and not every child.
 GATEWAY_SILENT_SECONDS = 20
 INSTRUMENT_SILENT_SECONDS = 15
 CLOCK_LIMIT_SECONDS = 5
@@ -47,6 +48,7 @@ CODES = {
 }
 
 
+# What we remember about one instrument. Without a memory we could never notice a repetition.
 @dataclass
 class InstrumentState:
     last_seen: float | None = None
@@ -82,14 +84,17 @@ def judge(spec, state, reading, clock_ok=True):
 def _judge(spec, state, reading, clock_ok):
     if "error" in reading:
         return reading["error"]
+    # Has the little counter moved since last time? If not, this is yesterday's newspaper.
     repeated = reading["counter"] == state.counter
     state.counter = reading["counter"]
+    # First question: is this even the instrument we think it is?
     if reading["serial"] != spec.serial:
         return "wrong_device"
     if reading["status"] != 0 or reading["value"] is None:
         return "sensor_fault"
     if repeated:
         return "stale"
+    # Now we have a fresh number from the right instrument. Is it possible at all?
     value = reading["value"]
     if not spec.min <= value <= spec.max:
         return "out_of_range"
@@ -115,6 +120,7 @@ def find_problems(now, register, instruments, gateways, broker_connected, out_of
     When a big thing is broken, the small things behind it are only victims. A dead
     gateway gives one incident that names three instruments, not four incidents.
     """
+    # If the main road is closed, do not blame every single house for being quiet.
     if not broker_connected:
         return [Problem("BROKER_DOWN", "broker", "no MQTT connection", tuple(register))]
 
@@ -136,6 +142,7 @@ def find_problems(now, register, instruments, gateways, broker_connected, out_of
                 if problem:
                     problems.append(problem)
 
+    # Only compare two thermometers when both of them are awake and trusted.
     already = {problem.subject for problem in problems}
     dark = {asset for problem in problems for asset in problem.affected}
     for spec in register.values():
@@ -166,6 +173,9 @@ def _compare(spec, instruments):
     ours, other = instruments[spec.id].comparable, instruments[spec.compare_with].comparable
     if min(len(ours), len(other)) < COMPARE_READINGS:
         return None
+    # Rubaiya explains: Two watches that disagree tell you that one is wrong. They do not tell you
+    # which one. For that you need a third watch.
+    # The median ignores a single silly value.
     difference = median(ours) - median(other)
     if abs(difference) <= spec.compare_limit:
         return None
