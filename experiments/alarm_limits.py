@@ -12,11 +12,6 @@ import sys
 from pathlib import Path
 from statistics import median
 
-import matplotlib
-
-matplotlib.use("svg")
-import matplotlib.pyplot as plt  # noqa: E402
-
 sys.path.insert(0, "src")
 
 from measurelab import rules  # noqa: E402
@@ -82,37 +77,54 @@ def in_a_row_experiment(instruments):
     return result
 
 
+def panel(left, title, limits, values, ticks, data_sheet, notes=()):
+    """One chart as SVG text. Every coordinate comes from the same two small functions."""
+    ink, muted, blue, line = "#0b0b0b", "#52514e", "#2a78d6", "#e1e0d9"
+    width, top, bottom = 430, 60, 320
+
+    def x(limit):
+        return round(left + width * limit / 1.05, 1)
+
+    def y(value):
+        return round(bottom - (bottom - top) * value / (ticks[-1] * 1.05), 1)
+
+    parts = [f'<text x="{left}" y="34" font-size="15" font-weight="bold" fill="{ink}">{title}</text>',
+             f'<rect x="{left}" y="{top}" width="{x(data_sheet) - left:.1f}" '
+             f'height="{bottom - top}" fill="{line}" opacity="0.55"/>']
+    for tick in ticks:
+        parts.append(f'<path d="M{left} {y(tick)}h{width}" stroke="{line if tick else muted}"/>')
+        parts.append(f'<text x="{left - 8}" y="{y(tick) + 4}" text-anchor="end" fill="{muted}">'
+                     f"{tick}</text>")
+    for limit in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
+        parts.append(f'<text x="{x(limit)}" y="{bottom + 20}" text-anchor="middle" fill="{muted}">'
+                     f"{limit}</text>")
+    parts.append(f'<text x="{left + width / 2}" y="{bottom + 44}" text-anchor="middle" '
+                 f'fill="{muted}">alarm limit for the difference, °C</text>')
+    points = [(x(limit), y(value)) for limit, value in zip(limits, values, strict=True)]
+    parts.append(f'<polyline points="{" ".join(f"{a},{b}" for a, b in points)}" fill="none" '
+                 f'stroke="{blue}" stroke-width="2"/>')
+    parts += [f'<circle cx="{a}" cy="{b}" r="4" fill="{blue}" stroke="#fcfcfb"/>' for a, b in points]
+    for limit, value, words, anchor in notes:
+        parts.append(f'<text x="{x(limit)}" y="{y(value)}" text-anchor="{anchor}" fill="{ink}">'
+                     f"{words}</text>")
+    return parts
+
+
 def draw(rows, data_sheet, path):
-    ink, muted, blue = "#0b0b0b", "#52514e", "#2a78d6"
-    plt.rcParams.update({"font.family": "sans-serif", "svg.fonttype": "none",
-                         "svg.hashsalt": "lab", "font.size": 11})
-    figure, axes = plt.subplots(1, 2, figsize=(11, 4.4), facecolor="#fcfcfb")
     limits = [row[0] for row in rows]
-    panels = [(axes[0], [row[1] for row in rows], "False alarms per day, healthy pair"),
-              (axes[1], [row[2] for row in rows], "Hours until a slow drift is noticed")]
-    for axis, values, title in panels:
-        axis.set_facecolor("#fcfcfb")
-        axis.axvspan(0, data_sheet, color="#e1e0d9", alpha=0.55, linewidth=0)
-        axis.plot(limits, values, color=blue, linewidth=2, marker="o", markersize=5)
-        axis.set_title(title, loc="left", color=ink, fontweight="bold", fontsize=12)
-        axis.set_xlabel("alarm limit for the difference, °C", color=muted)
-        axis.set_xlim(0, 1.05)
-        axis.set_ylim(0, max(values) * 1.12)
-        axis.grid(axis="y", color="#e1e0d9", linewidth=0.8)
-        axis.set_axisbelow(True)
-        axis.tick_params(colors=muted, length=0)
-        for side in ("top", "right", "left"):
-            axis.spines[side].set_visible(False)
-        axis.spines["bottom"].set_color("#c3c2b7")
-    top = axes[0].get_ylim()[1]
-    axes[0].text(0.12, top * 0.93, "grey: two thermometers may differ\nthis much and both be fine",
-                 color=muted, va="top", fontsize=10)
-    for limit, words, shift in ((OLD_LIMIT, "first limit", -0.05), (NEW_LIMIT, "new limit", -0.05)):
-        hours = next(row[2] for row in rows if row[0] == limit)
-        axes[1].annotate(f"{words}: {hours:.1f} h", (limit, hours), color=ink, ha="right",
-                         xytext=(limit + shift, hours + 0.35), fontsize=10)
-    figure.tight_layout(w_pad=3)
-    figure.savefig(path, metadata={"Date": None})
+    hours = {row[0]: row[2] for row in rows}
+    grey = [(0.13, 2300, "grey: two thermometers may differ", "start"),
+            (0.13, 2140, "this much and both be fine", "start")]
+    marks = [(limit - 0.03, hours[limit] + 0.3, f"{words}: {hours[limit]:.1f} h", "end")
+             for limit, words in ((OLD_LIMIT, "first limit"), (NEW_LIMIT, "new limit"))]
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 380" font-size="13" '
+             'font-family="Segoe UI, Helvetica, Arial, sans-serif">',
+             '<rect width="1040" height="380" rx="10" fill="#fcfcfb"/>',
+             *panel(65, "False alarms per day, healthy pair", limits, [row[1] for row in rows],
+                    [0, 500, 1000, 1500, 2000, 2500], data_sheet, grey),
+             *panel(580, "Hours until a slow drift is noticed", limits, list(hours.values()),
+                    [0, 2, 4, 6, 8, 10], data_sheet, marks), "</svg>"]
+    path.write_text("\n".join(parts) + "\n", encoding="utf-8", newline="\n")
 
 
 def page(rows, in_a_row, data_sheet):
@@ -155,7 +167,7 @@ def page(rows, in_a_row, data_sheet):
         "can hurt somebody, waiting is the wrong idea from the start.", "",
         "This assumes that lost answers are independent. On a bad cable they come in groups, and then",
         "three in a row happens much more often.", "",
-        "## Run it yourself", "", "```bash", "pip install -r requirements.txt -r requirements-dev.txt",
+        "## Run it yourself", "", "```bash", "pip install -r requirements.txt",
         "python experiments/alarm_limits.py", "```", ""]
     return "\n".join(lines)
 

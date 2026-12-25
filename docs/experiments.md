@@ -62,6 +62,6 @@ three in a row happens much more often.
 ## Run it yourself
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt
 python experiments/alarm_limits.py
 ```
