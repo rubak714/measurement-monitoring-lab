@@ -1,3 +1,4 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """Break the running lab on purpose and measure whether, and how fast, it notices.
 
 Run it from the main folder:  python scripts/drill.py
@@ -6,8 +7,6 @@ Three rounds and a results page:  python scripts/drill.py --rounds 3 --write doc
 
 Every wave names exactly the incidents that should appear. A missing incident fails the
 drill, and an extra one fails it too, because false alarms are also a fault.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import argparse
@@ -18,6 +17,8 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+# Rubaiya explains: This is a fire drill. We ring the alarm on purpose, on a quiet day, and look at
+# the clock. A good drill also checks that nobody rings the bell when there is no fire.
 DETECT_LIMIT = 60
 RECOVER_LIMIT = 100
 GAP_LIMIT = 5   # a longer pause than this means that readings were lost
@@ -67,6 +68,7 @@ def active():
 def wait_for(expected, limit):
     end = time.monotonic() + limit
     while time.monotonic() < end:
+        # Exactly these incidents. Not one less, and not one more.
         if active() == expected:
             return True
         time.sleep(1)
@@ -109,6 +111,7 @@ def run_wave(title, faults, services, expected, noticed):
     for name in seen.keys() - expected:
         print(f"  FALSE ALARM  {name}")
 
+    # Drill is over. Put everything back and see if the lab calms down by itself.
     lab("fault", "clear")
     if services:
         compose("up", "-d", "--no-build", "--no-deps", *services)
