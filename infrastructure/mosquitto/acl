@@ -1,6 +1,8 @@
-# A gateway may only write below its own name.
+# A gateway may only write below its own name, and read only its own receipts.
 pattern write lab/%u/#
+pattern read lab/%u/receipt
 
-# The monitor may read everything and write nothing.
+# The monitor may read everything. It may write only receipts.
 user monitor
 topic read lab/#
+topic write lab/+/receipt

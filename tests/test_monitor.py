@@ -2,6 +2,9 @@
 
 import time
 
+import psycopg
+import pytest
+
 from measurelab.config import load_register
 from measurelab.monitor import Monitor
 
@@ -40,3 +43,27 @@ def test_broken_messages_are_skipped_and_nothing_is_stored():
                   "lab/gateway-a/NOPE", "lab"):
         monitor.handle(notebook, topic, b'{"state": "online", "ts": "yesterday"}', False, 0)
     assert notebook.lines == []
+
+
+def test_a_reading_that_arrives_twice_counts_once_but_gets_two_receipts():
+    monitor, notebook = Monitor(load_register("config/equipment.yaml")), Notebook()
+    receipts = []
+    monitor.confirm = lambda *receipt: receipts.append(receipt)
+    message = b'{"ts": 5, "value": 23, "status": 0, "counter": 1, "serial": 410001}'
+    for _ in range(2):
+        monitor.handle(notebook, "lab/gateway-a/TEMP-01", message, False, time.time())
+    assert len(notebook.lines) == 1
+    assert list(monitor.instruments["TEMP-01"].flags) == ["good"]
+    assert receipts == [("gateway-a", "TEMP-01", 5)] * 2
+
+
+def test_no_receipt_when_the_database_is_away():
+    class Broken:
+        def execute(self, *args):
+            raise psycopg.OperationalError("gone")
+
+    monitor = Monitor(load_register("config/equipment.yaml"))
+    monitor.confirm = lambda *receipt: pytest.fail("this reading is not stored")
+    message = b'{"ts": 5, "value": 23, "status": 0, "counter": 1, "serial": 410001}'
+    with pytest.raises(psycopg.OperationalError):
+        monitor.handle(Broken(), "lab/gateway-a/TEMP-01", message, False, time.time())

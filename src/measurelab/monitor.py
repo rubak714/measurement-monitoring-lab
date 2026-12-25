@@ -3,10 +3,12 @@
 """
 
 import copy
+import json
 import logging
 import os
 import queue
 import time
+from collections import deque
 
 import paho.mqtt.client as mqtt
 import psycopg
@@ -57,6 +59,9 @@ class Monitor:
         self.gateways = {item.gateway: GatewayState() for item in register.values()}
         # The letter box. One thread puts letters in, the other one takes them out.
         self.inbox = queue.Queue()
+        # A reading arrives twice when its receipt got lost. The copy only gets a new receipt.
+        self.seen = {name: deque(maxlen=1000) for name in register}
+        self.confirm = lambda gateway, instrument, ts: None   # replaced when MQTT is there
         self.broker_connected = False
         self.quiet_until = time.time() + GRACE_SECONDS
 
@@ -83,6 +88,8 @@ class Monitor:
         try:
             # The address on the letter tells us who sent it: lab / gateway / instrument.
             _, gateway, name = topic.split("/")
+            if name == "receipt":   # our own words, coming back to us
+                return
             if name == "status":
                 self.handle_status(db, gateway, parse_status(payload), retained, received)
             elif self.register[name].gateway == gateway:
@@ -105,11 +112,14 @@ class Monitor:
 
     def handle_reading(self, db, name, message, received):
         spec, state = self.register[name], self.instruments[name]
+        state.last_seen = received
+        if message["ts"] in self.seen[name]:
+            self.confirm(spec.gateway, name, message["ts"])
+            return
         before = copy.deepcopy(state)
         clock_ok = abs(self.gateways[spec.gateway].clock_error) <= 5
         # Ask the rules: can we trust this number?
         flag = judge(spec, state, message, clock_ok)
-        state.last_seen = received
         try:
             db.execute(
                 """INSERT INTO readings VALUES
@@ -120,6 +130,9 @@ class Monitor:
         except psycopg.OperationalError:
             self.instruments[name] = before   # forget it, we will see this message again
             raise
+        self.seen[name].append(message["ts"])
+        # Only now, with the reading safely in the database, the gateway may forget it.
+        self.confirm(spec.gateway, name, message["ts"])
 
     def evaluate(self, db):
         """Compare the problems we see now with the active incidents in the database."""
@@ -176,14 +189,14 @@ def main():
     db = connect_database()
     copy_register(db, register)
     monitor = Monitor(register)
-    # A lasting session: the broker keeps readings for us while the monitor restarts.
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="monitor",
-                         clean_session=False)
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="monitor")
     client.username_pw_set("monitor", os.environ["MONITOR_PASSWORD"])
     client.reconnect_delay_set(1, 4)
     client.on_connect = monitor.on_connect
     client.on_disconnect = monitor.on_disconnect
     client.on_message = monitor.on_message
+    monitor.confirm = lambda gateway, instrument, ts: client.publish(
+        f"lab/{gateway}/receipt", json.dumps({"instrument": instrument, "ts": ts}))
     client.connect_async(os.environ.get("MQTT_HOST", "broker"), 1883, keepalive=10)
     client.loop_start()
     monitor.run(db)
