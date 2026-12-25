@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How the Measurement Monitoring Lab works</title><desc id="d">Six simulated instruments send readings over Modbus TCP to two gateways. The gateways publish them over MQTT to a broker. The monitor checks every reading, stores it in PostgreSQL, and Grafana shows it. Below: the six questions the monitor asks about every reading.</desc>
+<defs>
+<marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+<linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+<linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="mo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EC4899"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#C2410C"/></linearGradient>
+</defs>
+<rect width="1200" height="690" rx="20" fill="#F8FAFC" stroke="#CBD5E1"/>
+<rect x="30" y="30" width="350" height="390" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="205.0" y="58" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">FIELD NETWORK</text>
+<text x="205.0" y="79" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">6 simulated instruments</text>
+<rect x="700" y="30" width="470" height="390" rx="16" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="935.0" y="58" font-size="17" fill="#1D4ED8" font-weight="700" text-anchor="middle">IT NETWORK</text>
+<text x="935.0" y="79" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">servers cannot reach the instruments directly</text>
+<rect x="52" y="104" width="94" height="112" rx="12" fill="#047857" />
+<path d="M95 140V126a4 4 0 0 1 8 0V140a7 7 0 1 1 -8 0z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="145" r="3" fill="#fff"/>
+<text x="99" y="177" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">TEMP-01</text>
+<text x="99" y="198" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">temperature</text>
+<rect x="158" y="104" width="94" height="112" rx="12" fill="#0F766E" />
+<path d="M201 140V126a4 4 0 0 1 8 0V140a7 7 0 1 1 -8 0z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="205" cy="145" r="3" fill="#fff"/>
+<text x="205" y="177" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">TEMP-02</text>
+<text x="205" y="198" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">reference</text>
+<rect x="264" y="104" width="94" height="112" rx="12" fill="#0E7490" />
+<path d="M311 123C323 137 320 149 311 149S299 137 311 123z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="311" y="177" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">HUM-01</text>
+<text x="311" y="198" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">humidity</text>
+<rect x="52" y="272" width="94" height="112" rx="12" fill="#0369A1" />
+<path d="M87 312a13 13 0 1 1 24 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M99 308L105 299" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="99" y="345" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">PRES-01</text>
+<text x="99" y="366" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">air pressure</text>
+<rect x="158" y="272" width="94" height="112" rx="12" fill="#4D7C0F" />
+<path d="M208 291L198 306H206L202 317L213 301H205z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="205" y="345" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">VOLT-01</text>
+<text x="205" y="366" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">voltage</text>
+<rect x="264" y="272" width="94" height="112" rx="12" fill="#15803D" />
+<path d="M298 304c4 -14 9 -14 13 0s9 14 13 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="311" y="345" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">CURR-01</text>
+<text x="311" y="366" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">current</text>
+<rect x="470" y="104" width="140" height="112" rx="14" fill="url(#gw)" />
+<path d="M526 129H552M546 123L553 129M554 140H528M534 146L527 140" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="172" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">gateway-a</text>
+<text x="540" y="194" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">read, add time</text>
+<path d="M382 160H462" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<text x="421" y="148" font-size="12.5" fill="#334155" font-weight="600" text-anchor="middle">Modbus TCP</text>
+<text x="421" y="180" font-size="12.5" fill="#475569" font-weight="400" text-anchor="middle">every 2 s</text>
+<rect x="470" y="272" width="140" height="112" rx="14" fill="url(#gw)" />
+<path d="M526 297H552M546 291L553 297M554 308H528M534 314L527 308" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="340" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">gateway-b</text>
+<text x="540" y="362" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">read, add time</text>
+<path d="M382 328H462" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<text x="421" y="316" font-size="12.5" fill="#334155" font-weight="600" text-anchor="middle">Modbus TCP</text>
+<text x="421" y="348" font-size="12.5" fill="#475569" font-weight="400" text-anchor="middle">every 2 s</text>
+<text x="540" y="58" font-size="17" fill="#B45309" font-weight="700" text-anchor="middle">GATEWAYS</text>
+<text x="540" y="79" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">translate and buffer</text>
+<path d="M612 160H655Q668 160 668 180V214Q668 226 680 226H708" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<path d="M612 328H655Q668 328 668 308V274Q668 262 680 262H708" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="630" y="232" width="64" height="24" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+<text x="662" y="249" font-size="13" fill="#334155" font-weight="700" text-anchor="middle">MQTT</text>
+<rect x="716" y="184" width="112" height="120" rx="14" fill="url(#br)" />
+<path d="M758.0 205H786.0V224H758.0zM758.0 205L772.0 217L786.0 205" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="772.0" y="251" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">broker</text>
+<text x="772.0" y="272" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">passes</text>
+<text x="772.0" y="289" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">messages on</text>
+<rect x="862" y="184" width="116" height="120" rx="14" fill="url(#mo)" />
+<path d="M904.0 214c8 -13 24 -13 32 0c-8 13 -24 13 -32 0z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="920.0" cy="214" r="4.5" fill="#fff"/>
+<text x="920.0" y="251" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">monitor</text>
+<text x="920.0" y="272" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">judges, finds</text>
+<text x="920.0" y="289" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">the cause</text>
+<rect x="1040" y="104" width="114" height="112" rx="14" fill="url(#db)" />
+<path d="M1085.0 125c0 -6 24 -6 24 0V143c0 6 -24 6 -24 0zM1085.0 125c0 6 24 6 24 0M1085.0 134c0 6 24 6 24 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1097.0" y="171" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="1097.0" y="192" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">readings, register</text>
+<rect x="1040" y="288" width="114" height="112" rx="14" fill="url(#gr)" />
+<path d="M1083.0 306V329H1111.0M1089.0 322L1095.0 314L1101.0 319L1109.0 309" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1097.0" y="355" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">Grafana</text>
+<text x="1097.0" y="376" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">dashboard</text>
+<path d="M830 244H854" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<path d="M980 244H996Q1008 244 1008 232V172Q1008 160 1020 160H1032" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<text x="1012" y="264" font-size="12.5" fill="#334155" font-weight="600" text-anchor="middle">SQL</text>
+<path d="M1097 218V280" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<text x="1108" y="254" font-size="12.5" fill="#334155" font-weight="600" text-anchor="start">read only</text>
+<text x="1000" y="348" font-size="12" fill="#0F172A" font-weight="400" text-anchor="middle"></text>
+<rect x="716" y="340" width="290" height="56" rx="10" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5"/>
+<text x="861" y="364" font-size="13" fill="#9D174D" font-weight="700" text-anchor="middle">Problem found? One cause, one incident.</text>
+<text x="861" y="384" font-size="13" fill="#334155" font-weight="400" text-anchor="middle">A person writes down cause and action.</text>
+<path d="M920 306V332" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="30" y="440" width="1140" height="220" rx="16" fill="#FDF2F8" stroke="#EC4899" stroke-width="2"/>
+<text x="600" y="470" font-size="17" fill="#9D174D" font-weight="700" text-anchor="middle">SIX QUESTIONS THE MONITOR ASKS ABOUT EVERY READING</text>
+<rect x="52" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2"/>
+<circle cx="72" cy="490" r="14" fill="#B91C1C"/>
+<text x="72" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="132" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Did the instrument</text>
+<text x="132" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">answer?</text>
+<rect x="57" y="562" width="150" height="25" rx="12" fill="#B91C1C" />
+<text x="132" y="579" font-size="12" fill="#fff" font-weight="600" text-anchor="middle">no_connection, timeout</text>
+<path d="M215 544H235" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="239" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#C2410C" stroke-width="2"/>
+<circle cx="259" cy="490" r="14" fill="#C2410C"/>
+<text x="259" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="319" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Is it the right</text>
+<text x="319" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">instrument?</text>
+<rect x="244" y="562" width="150" height="25" rx="12" fill="#C2410C" />
+<text x="319" y="579" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">if not: wrong_device</text>
+<path d="M402 544H422" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="426" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#A16207" stroke-width="2"/>
+<circle cx="446" cy="490" r="14" fill="#A16207"/>
+<text x="446" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="506" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Is the sensor</text>
+<text x="506" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">healthy?</text>
+<rect x="431" y="562" width="150" height="25" rx="12" fill="#A16207" />
+<text x="506" y="579" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">if not: sensor_fault</text>
+<path d="M589 544H609" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="613" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+<circle cx="633" cy="490" r="14" fill="#15803D"/>
+<text x="633" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="693" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Is the value</text>
+<text x="693" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">fresh?</text>
+<rect x="618" y="562" width="150" height="25" rx="12" fill="#15803D" />
+<text x="693" y="579" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">if not: stale</text>
+<path d="M776 544H796" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="800" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#0369A1" stroke-width="2"/>
+<circle cx="820" cy="490" r="14" fill="#0369A1"/>
+<text x="820" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="880" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Is it inside</text>
+<text x="880" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">the range?</text>
+<rect x="805" y="562" width="150" height="25" rx="12" fill="#0369A1" />
+<text x="880" y="579" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">if not: out_of_range</text>
+<path d="M963 544H983" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)" />
+<rect x="987" y="490" width="160" height="108" rx="12" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2"/>
+<circle cx="1007" cy="490" r="14" fill="#6D28D9"/>
+<text x="1007" y="495" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<text x="1067" y="524" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Is the jump</text>
+<text x="1067" y="543" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">believable?</text>
+<rect x="992" y="562" width="150" height="25" rx="12" fill="#6D28D9" />
+<text x="1067" y="579" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">if not: spike</text>
+<text x="600" y="634" font-size="15" fill="#334155" font-weight="600" text-anchor="middle">Six times yes and a correct clock: the reading gets the flag good. All others are kept too, with the reason.</text>
+</svg>
