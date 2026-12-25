@@ -7,6 +7,7 @@ import argparse
 import socket
 import struct
 import sys
+import time
 
 import psycopg
 
@@ -54,7 +55,9 @@ def cmd_status(args):
                                'never') FROM gateways ORDER BY name""").fetchall())
         print()
         table(["instrument", "value", "unit", "flag", "age", "in service"], db.execute(
-            """SELECT i.id, round(r.value::numeric, 3), i.unit, r.flag,
+            """SELECT i.id, round(r.value::numeric, 3), i.unit,
+                      CASE WHEN now() - r.received_at > interval '15 s'
+                           THEN 'OLD VALUE' ELSE r.flag END,
                       round(extract(epoch FROM now() - r.received_at)) || ' s',
                       CASE WHEN i.in_service THEN 'yes' ELSE 'NO' END
                FROM instruments i LEFT JOIN LATERAL (
@@ -183,6 +186,12 @@ def cmd_check(args):
             and spec.min <= reading["value"] <= spec.max
         return good, f"value {reading['value']} {spec.unit}, status word {reading['status']}"
 
+    def fresh():
+        time.sleep(1.5)
+        again = read_instrument(spec.host, spec.port, timeout=2)
+        return again.get("counter") != reading["counter"], \
+            f"sample counter {reading['counter']}, then {again.get('counter')}"
+
     def broker():
         return port_open("broker", 1883), "TCP port 1883 on broker"
 
@@ -201,7 +210,8 @@ def cmd_check(args):
             f"last reading: flag {row and row[0]}, {row and row[1]} s old"
 
     steps = [("name", resolves), ("port", tcp), ("protocol", modbus), ("identity", identity),
-             ("value", health), ("broker", broker), ("gateway", gateway), ("stored", stored)]
+             ("value", health), ("fresh", fresh), ("broker", broker),
+             ("gateway", gateway), ("stored", stored)]
     try:
         db = database()
     except psycopg.OperationalError:
