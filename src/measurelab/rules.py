@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """The thinking part: is this reading valid, and what is most likely broken?
 
 Nothing in this file touches the network or the database, so every rule is easy to test.
@@ -8,7 +8,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from statistics import median
 
-# Rubaiya explains: Think of a school nurse. One cough is written down. Three coughs in a row need a
+# I explain it with a school nurse. One cough is written down. Three coughs in a row need a
 # closer look. And if a whole class coughs, the nurse checks the classroom and not every child.
 GATEWAY_SILENT_SECONDS = 20
 INSTRUMENT_SILENT_SECONDS = 15
@@ -173,8 +173,8 @@ def _compare(spec, instruments):
     ours, other = instruments[spec.id].comparable, instruments[spec.compare_with].comparable
     if min(len(ours), len(other)) < COMPARE_READINGS:
         return None
-    # Rubaiya explains: Two watches that disagree tell you that one is wrong. They do not tell you
-    # which one. For that you need a third watch.
+    # If my two watches disagree, I know that one is wrong. I do not know which one. For that I
+    # need a third watch.
     # The median ignores a single silly value.
     difference = median(ours) - median(other)
     if abs(difference) <= spec.compare_limit:
