@@ -1,4 +1,4 @@
-# Code written by Claude (AI). Idea and direction: Rubaiya.
+# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
 """The monitor: receives readings, judges them, stores them and opens incidents.
 """
 
@@ -18,7 +18,7 @@ from .rules import CODES, GatewayState, InstrumentState, find_problems, judge
 
 log = logging.getLogger(__name__)
 
-# Rubaiya explains: The monitor is the night guard. It writes everything into the big notebook,
+# I think of the monitor as the night guard. It writes everything into the big notebook,
 # and it rings the bell when something is wrong. It does not repair anything.
 GRACE_SECONDS = 15   # after a start or a reconnect, give everybody time to come back
 
