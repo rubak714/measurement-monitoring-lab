@@ -38,7 +38,8 @@ def read_instrument(host, port, timeout=0.5, trace=None):
         if not client.connect():
             return {"error": "no_connection"}
         reply = client.read_holding_registers(0, count=6)
-        if reply.isError():
+        # A device may also answer with too few boxes. That must not stop the whole round.
+        if reply.isError() or len(reply.registers) != 6:
             return {"error": "modbus_error"}
         # Six boxes come back. Put them together again into four things we understand.
         value, status, counter, serial = struct.unpack(

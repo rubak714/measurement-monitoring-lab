@@ -3,7 +3,6 @@
 """
 
 import copy
-import json
 import os
 import queue
 import time
@@ -12,6 +11,7 @@ import paho.mqtt.client as mqtt
 import psycopg
 
 from .config import load_register
+from .messages import parse_reading, parse_status
 from .rules import CODES, GatewayState, InstrumentState, find_problems, judge
 
 # Rubaiya explains: The monitor is the night guard. It writes everything into the big notebook,
@@ -79,12 +79,11 @@ class Monitor:
         try:
             # The address on the letter tells us who sent it: lab / gateway / instrument.
             _, gateway, name = topic.split("/")
-            message = json.loads(payload)
             if name == "status":
-                self.handle_status(db, gateway, message, retained, received)
+                self.handle_status(db, gateway, parse_status(payload), retained, received)
             elif self.register[name].gateway == gateway:
-                self.handle_reading(db, name, message, received)
-        except (ValueError, KeyError, TypeError) as error:
+                self.handle_reading(db, name, parse_reading(payload), received)
+        except (ValueError, KeyError) as error:
             print(f"skipped a broken message on {topic}: {error!r}", flush=True)
 
     def handle_status(self, db, name, message, retained, received):
@@ -113,7 +112,7 @@ class Monitor:
                        (%s, to_timestamp(%s), to_timestamp(%s), %s, %s, %s)
                    ON CONFLICT DO NOTHING""",
                 (name, message["ts"], received, message.get("value"), flag,
-                 message.get("buffered", False)))
+                 message["buffered"]))
         except psycopg.OperationalError:
             self.instruments[name] = before   # forget it, we will see this message again
             raise

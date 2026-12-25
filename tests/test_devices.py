@@ -65,6 +65,18 @@ def test_wrong_register_address_gives_a_modbus_error(device):
     client.close()
 
 
+def test_answer_with_too_few_registers_gives_a_modbus_error(monkeypatch):
+    """This once stopped the gateway, and with it every instrument behind it."""
+    monkeypatch.setattr("measurelab.instruments.answer",
+                        lambda request, registers: struct.pack(">BBHH", 3, 4, 1, 2))
+    server = start_server(SimulatedInstrument(SPEC), port=0)
+    try:
+        assert read_instrument("127.0.0.1", server.server_address[1]) == {"error": "modbus_error"}
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def test_garbage_does_not_stop_the_instrument(device):
     with socket.create_connection(("127.0.0.1", device[1])) as connection:
         connection.sendall(struct.pack(">HHHB", 1, 0, 1, 1) + b"junk")
