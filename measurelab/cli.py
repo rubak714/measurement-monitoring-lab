@@ -1,6 +1,5 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """The technician's laptop: look at the lab, switch faults on, and write things down.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import argparse
@@ -24,6 +23,7 @@ from .rules import CODES
 from .uncertainty import uncertainty_budget
 
 
+# Rubaiya explains: This is the toolbox. Every command is one tool, and each does one small job.
 def database():
     return psycopg.connect(autocommit=True, connect_timeout=3)
 
@@ -47,6 +47,7 @@ def cmd_status(args):
     with database() as db:
         age = db.execute(
             "SELECT extract(epoch FROM now() - seen_at) FROM monitor_heartbeat").fetchone()
+        # Who watches the guard? If the guard is asleep, say so before anything else.
         if age is None or age[0] > 15:
             print("WARNING: the monitor itself is silent. Everything below may be old.\n")
         table(["gateway", "state", "last heartbeat"], db.execute(
@@ -209,6 +210,8 @@ def cmd_check(args):
         return bool(row and row[0] == "good" and row[1] < 15), \
             f"last reading: flag {row and row[0]}, {row and row[1]} s old"
 
+    # Rubaiya explains: When a lamp stays dark you check the plug, then the switch, then the bulb.
+    # Same here. We walk along the path and stop at the first thing that does not work.
     steps = [("name", resolves), ("port", tcp), ("protocol", modbus), ("identity", identity),
              ("value", health), ("fresh", fresh), ("broker", broker),
              ("gateway", gateway), ("stored", stored)]
@@ -296,6 +299,7 @@ def cmd_incident(args):
 def cmd_close(args):
     """Close an incident. This works only after the problem is gone."""
     with database() as db:
+        # You cannot close a case while the problem is still there.
         done = db.execute(
             """UPDATE incidents SET closed_at = now(), closed_by = %s, cause = %s, action = %s
                WHERE id = %s AND cleared_at IS NOT NULL AND closed_at IS NULL""",
