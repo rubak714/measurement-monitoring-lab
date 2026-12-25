@@ -1,6 +1,5 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
 """Shared settings: the equipment register, the timing values and the fault file.
-
-Code written by Claude (AI). Idea and direction: Rubaiya.
 """
 
 import json
@@ -10,9 +9,13 @@ from pathlib import Path
 
 import yaml
 
+# Rubaiya explains: This file is the class register. It knows every child by name, where each one
+# sits, and what is normal for each of them.
+
 POLL_SECONDS = 2.0        # how often a gateway reads each instrument
 HEARTBEAT_SECONDS = 5.0   # how often a gateway says "I am alive"
 
+# These are the tricks we can play on the lab. The left word is what you type.
 INSTRUMENT_FAULTS = {
     "offline": "the instrument refuses connections, like a unit without power on its interface",
     "timeout": "the instrument accepts the connection but never answers",
@@ -26,6 +29,7 @@ INSTRUMENT_FAULTS = {
 GATEWAY_FAULTS = {"clock": "the gateway clock is 120 seconds behind"}
 
 
+# One line of the class register. Frozen means that nobody can scribble in it later.
 @dataclass(frozen=True)
 class Instrument:
     id: str
@@ -51,6 +55,7 @@ def load_register(path=None):
     path = Path(path or os.environ.get("REGISTER_FILE", "config/equipment.yaml"))
     items = yaml.safe_load(path.read_text(encoding="utf-8"))["instruments"]
     register = {item["id"]: Instrument(**item) for item in items}
+    # Two children with the same name? Better to stop now than to mix them up all day.
     if len(register) != len(items):
         raise ValueError("two instruments share the same id")
     for item in register.values():
@@ -76,6 +81,7 @@ def read_faults():
 def write_faults(faults):
     """Save the faults. The rename makes sure nobody ever reads half a file."""
     target = _fault_file()
+    # Write on a fresh sheet first, then swap the sheets in one move.
     temporary = target.with_suffix(".tmp")
     temporary.write_text(json.dumps(faults), encoding="utf-8")
     temporary.replace(target)
