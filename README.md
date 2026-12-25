@@ -11,7 +11,7 @@ Six simulated instruments, two gateways, MQTT, SQL and Grafana, on one computer 
 ![Modbus TCP](https://img.shields.io/badge/modbus-TCP-D97706)
 ![PostgreSQL 17](https://img.shields.io/badge/postgresql-17-4169E1?logo=postgresql&logoColor=white)
 ![Grafana 13](https://img.shields.io/badge/grafana-13-F46800?logo=grafana&logoColor=white)
-![More than 70 tests pass](https://img.shields.io/badge/tests-70%2B%20passing-0aac23)
+![More than 90 tests pass](https://img.shields.io/badge/tests-90%2B%20passing-0aac23)
 ![Simulated data](https://img.shields.io/badge/data-simulated-BE185D)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
 
@@ -30,7 +30,8 @@ and the [troubleshooting tree](docs/TROUBLESHOOTING.md).
 | [The problem](#-the-problem) | [Start it](#-start-it) | [Results](#-results) |
 | [How it works](#-how-it-works) | [Break something](#-break-something) | [Tests](#-tests) |
 | [Decisions](#-decisions-and-their-price) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Security](#-security) |
-| [What went wrong](#-what-went-wrong-on-the-way) | [Backup](docs/procedures/07-backup-and-restore.md) | [Limits](#-limits-and-next-steps) |
+| [Engineering Footprints](#-rubaiyas-engineering-footprints) | [Play detective](#-play-detective) | [What went wrong](#-what-went-wrong-on-the-way) |
+| [Real work](#-what-it-has-to-do-with-real-work) | [Backup](docs/procedures/07-backup-and-restore.md) | [Limits](#-limits-and-next-steps) |
 
 ## 🧭 The problem
 
@@ -58,7 +59,7 @@ silently, and end every incident with a written cause and action.
 | Part | Job |
 |---|---|
 | Instruments | speak real Modbus TCP and can play eight different faults |
-| Gateways | read them every 2 seconds, and keep the readings while the broker is away |
+| Gateways | read them every 2 seconds, and keep each one until it is safely stored |
 | Monitor | refuses broken messages, flags every reading, names the cause, opens and clears incidents |
 | Equipment register | serial number, range, location, calibration date, history, in or out of service |
 | `lab` command | the technician's tool for checks, incidents, records and reports |
@@ -107,6 +108,28 @@ The first broken step is 'fresh'. Start there.
 `./lab fault list` shows all faults. You can also stop a real service, for example with
 `docker compose kill gateway-b`.
 
+## 🕵️ Play detective
+
+One instrument, one hidden fault, five clues. No Docker needed:
+
+```bash
+pip install -r requirements.txt
+python scripts/mystery.py
+```
+
+```
+Somebody calls: "HUM-01 looks strange. Can you have a look?"
+
+  1  Test the port
+  2  Read one value
+  3  Read eight values, one per second
+  4  Look at the raw registers, twice
+  5  Open the equipment register
+  g  I know what it is
+```
+
+Be careful: sometimes the instrument is healthy.
+
 ## 📊 Results
 
 <!-- results:start -->
@@ -130,13 +153,25 @@ laboratory. Details: [results of the drill](docs/results.md)
 
 | Level | What it checks | Command |
 |---|---|---|
-| Unit | rules, broken messages, real Modbus traffic, uncertainty by hand, links in the documents | `pytest` |
+| Unit | rules, broken messages, real Modbus traffic, waiting readings, uncertainty by hand, links in the documents | `pytest` |
 | Security | logins, access rules, network separation | `python scripts/security_check.py` |
 | Recovery | a backup can really be restored | `python scripts/backup.py save` |
-| Whole system | 11 faults and outages, false alarms, lost readings | `python scripts/drill.py` |
+| Whole system | every fault, five kinds of outage, false alarms, lost readings | `python scripts/drill.py` |
 
 GitHub runs all of them on every push to `main`. What passed, and what could not be tested:
 [test results](docs/TEST_RESULTS.md)
+
+## 👣 Rubaiya's Engineering Footprints
+
+The path to this lab, with its wrong turns. The [whole page](docs/FOOTPRINTS.md) takes five minutes.
+
+| | |
+|---|---|
+| 🌱 **Curiosity Before Code** | Is it enough to look at the value? [No. Four of eight faults still show a normal number.](docs/simple-checks.md) |
+| 🏛️ **The Failure Museum** | Six real defects that all looked fine, from the lucky test to the blind ruler |
+| 🌩️ **What If Everything Breaks?** | Broker, gateway and monitor fail together. The longest hole went from 22 seconds to none |
+| 💬 **Claude Suggested. Rubaiya Questioned** | Five moments where a question changed the project |
+| 🏢 **If This Were My Company's Infrastructure** | Six steps before this could be trusted, in order |
 
 ## 🧠 Decisions and their price
 
@@ -145,7 +180,7 @@ GitHub runs all of them on every push to `main`. What passed, and what could not
 | [Instruments speak real Modbus](docs/adr/0002-real-modbus-traffic.md) | closed ports and silence are real, so there is something to diagnose | our own small server |
 | [Keep bad readings, with a flag](docs/adr/0003-keep-and-flag-bad-readings.md) | a hole in the data can be explained later | every query must look at the flag |
 | [One cause, one incident](docs/adr/0004-one-cause-one-incident.md) | nobody visits three healthy instruments because of one dead gateway | a second fault behind it stays hidden for a while |
-| [The gateway buffers](docs/adr/0005-buffer-in-the-gateway.md) | a broker restart leaves no hole | the buffer is lost if the gateway restarts too |
+| [Keep a reading until the monitor has it](docs/adr/0007-receipt-from-the-reader.md) | the broker can lose what it has accepted | one more message for each reading |
 | [Two networks](docs/adr/0006-separate-networks.md) | Modbus has no password | the laptop is a bridge between them |
 
 The reasons for MQTT, PostgreSQL, Grafana and Docker Compose, and the alternatives:
@@ -157,6 +192,7 @@ These are real defects that were found and fixed in this project:
 
 | Defect | How it was found | What changed |
 |---|---|---|
+| Readings vanished when the broker came back before the monitor | the drill failed on GitHub after ten lucky rounds | a [receipt from the monitor](docs/incident-reports/05-the-lucky-test.md), not from the broker |
 | One message with a broken timestamp stopped the monitor | sending bad messages on purpose | every message is [checked at the door](docs/incident-reports/04-bad-message-crash.md) |
 | `lab check` passed a frozen instrument as healthy | a drill | a new step reads the sample counter twice |
 | `lab status` showed an old value with the flag `good` while its gateway was down | a drill | values older than 15 seconds are shown as `OLD VALUE` |
@@ -202,7 +238,8 @@ run and reviewed is recorded in my [learning journal](docs/LEARNING_JOURNAL.md) 
 src/measurelab/     instruments, gateway, rules, monitor, lab command
 infrastructure/     settings for Mosquitto, PostgreSQL and Grafana
 config/             the equipment register
-scripts/            fault drill, security check, backup
+scripts/            fault drill, security check, backup, detective game
+experiments/        questions that were tested, with their results
 tests/              automatic tests
 docs/               architecture, decisions, procedures, incident reports
 ```
