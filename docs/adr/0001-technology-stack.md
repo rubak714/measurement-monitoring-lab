@@ -1,6 +1,6 @@
 # 0001: Technology stack
 
-**Status:** accepted, 25 December 2026. Rubaiya chose the stack from a project suggestion by an AI
+**Status:** accepted, 25 December 2026. I chose the stack from a project suggestion by an AI
 assistant. The reasons below were written afterwards by Claude.
 
 **Problem:** the lab should connect IT infrastructure with measurement technology, cost nothing, and

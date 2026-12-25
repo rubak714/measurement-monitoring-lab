@@ -1,6 +1,7 @@
 # 0002: Simulated instruments speak real Modbus TCP
 
-**Status:** decided by Claude during development, 25 December 2026. Not yet reviewed by Rubaiya.
+**Status:** decided by Claude during development, 25 December 2026. I have not reviewed
+it yet.
 
 **Problem:** the easy way is a script that invents numbers and publishes them over MQTT. Then there is
 no gateway, no port that can refuse a connection, and nothing to diagnose.

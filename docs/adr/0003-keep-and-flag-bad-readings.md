@@ -1,6 +1,7 @@
 # 0003: Bad readings are flagged and kept
 
-**Status:** decided by Claude during development, 25 December 2026. Not yet reviewed by Rubaiya.
+**Status:** decided by Claude during development, 25 December 2026. I have not reviewed
+it yet.
 
 **Problem:** what should happen with a value that is impossible, old, or from the wrong device?
 

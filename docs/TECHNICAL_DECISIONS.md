@@ -11,5 +11,5 @@ Each record explains one choice: the problem, the alternatives, the reason and t
 | [0005](adr/0005-buffer-in-the-gateway.md) | The gateway keeps readings while the broker is away | decided during development |
 | [0006](adr/0006-separate-networks.md) | Instruments and servers live in separate networks | decided during development |
 
-Rubaiya chose the topic and the stack. Claude made the decisions in 0002 to 0006 while building the
-lab. Rubaiya has not reviewed them yet, see [AI assistance](AI_ASSISTANCE.md).
+I chose the topic and the stack. Claude made the decisions in 0002 to 0006 while building the lab.
+I have not reviewed them yet, see [AI assistance](AI_ASSISTANCE.md).

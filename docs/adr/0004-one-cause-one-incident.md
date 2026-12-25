@@ -1,6 +1,7 @@
 # 0004: One cause opens one incident
 
-**Status:** decided by Claude during development, 25 December 2026. Not yet reviewed by Rubaiya.
+**Status:** decided by Claude during development, 25 December 2026. I have not reviewed
+it yet.
 
 **Problem:** when a gateway dies, three instruments go silent. Four alarms send people to the wrong
 place first.
