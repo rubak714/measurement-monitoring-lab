@@ -11,7 +11,7 @@ from pymodbus.client import ModbusTcpClient
 
 from measurelab.cli import explain_frame
 from measurelab.config import load_register
-from measurelab.gateway import Outbox, read_instrument
+from measurelab.gateway import read_instrument
 from measurelab.instruments import SimulatedInstrument, start_server
 
 SPEC = load_register("config/equipment.yaml")["TEMP-01"]
@@ -81,24 +81,6 @@ def test_garbage_does_not_stop_the_instrument(device):
     with socket.create_connection(("127.0.0.1", device[1])) as connection:
         connection.sendall(struct.pack(">HHHB", 1, 0, 1, 1) + b"junk")
     assert "error" not in read_instrument("127.0.0.1", device[1])
-
-
-def test_outbox_keeps_order_and_marks_late_readings():
-    sent = []
-    outbox = Outbox(lambda topic, message: sent.append(message))
-    outbox.send("t", {"n": 1}, connected=True)
-    outbox.send("t", {"n": 2}, connected=False)
-    outbox.send("t", {"n": 3}, connected=False)
-    assert sent == [{"n": 1}]
-    outbox.send("t", {"n": 4}, connected=True)
-    assert sent[1:] == [{"n": 2, "buffered": True}, {"n": 3, "buffered": True}, {"n": 4}]
-
-
-def test_full_outbox_drops_the_oldest():
-    outbox = Outbox(None, size=2)
-    for number in range(3):
-        outbox.send("t", {"n": number}, connected=False)
-    assert [message["n"] for _, message in outbox.waiting] == [1, 2]
 
 
 def test_frames_are_explained_from_real_traffic(device):

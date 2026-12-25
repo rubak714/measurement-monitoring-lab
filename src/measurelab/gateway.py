@@ -1,16 +1,16 @@
 # I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """The gateway: reads instruments over Modbus TCP and sends the readings on over MQTT.
 
-If the broker is away, the gateway keeps the readings and delivers them later.
+The gateway keeps every reading in a file until the monitor confirms that it is stored.
 """
 
 import json
 import logging
 import math
 import os
+import queue
 import struct
 import time
-from collections import deque
 
 import paho.mqtt.client as mqtt
 from pymodbus.client import ModbusTcpClient
@@ -18,13 +18,12 @@ from pymodbus.exceptions import ConnectionException, ModbusException
 
 from .config import HEARTBEAT_SECONDS, POLL_SECONDS, load_register, read_faults
 from .health import alive, start_logging
+from .outbox import Outbox
 
 log = logging.getLogger(__name__)
 
 # I see the gateway as an interpreter between two people. The instruments only speak
 # Modbus, the server only speaks MQTT, and the gateway stands in the middle and translates.
-BUFFER_SIZE = 10_000   # oldest readings are dropped first when the buffer is full
-
 
 def read_instrument(host, port, timeout=0.5, trace=None):
     """Read one instrument. Returns a dictionary with the reading or with an error name.
@@ -55,28 +54,6 @@ def read_instrument(host, port, timeout=0.5, trace=None):
         client.close()
 
 
-# When the post office is closed, I do not throw my letters away. I keep them in a bag and hand
-# them in when it opens, oldest letter first.
-class Outbox:
-    """Send now if possible, otherwise keep the message and mark it as buffered."""
-
-    def __init__(self, publish, size=BUFFER_SIZE):
-        self.publish = publish
-        self.waiting = deque(maxlen=size)
-
-    def send(self, topic, message, connected):
-        if connected:
-            self.flush()
-            self.publish(topic, message)
-        else:
-            self.waiting.append((topic, {**message, "buffered": True}))
-
-    def flush(self):
-        # Empty the bag from the front, so that the order stays right.
-        while self.waiting:
-            self.publish(*self.waiting.popleft())
-
-
 def main():
     start_logging()
     name = os.environ["GATEWAY_NAME"]
@@ -88,12 +65,22 @@ def main():
     client.reconnect_delay_set(1, 4)
     # Last will: the broker publishes this for us if we vanish without saying goodbye.
     client.will_set(status_topic, json.dumps({"state": "offline"}), qos=1, retain=True)
-    client.on_connect = lambda c, u, f, reason, p: log.info("broker: %s", reason)
+    receipts = queue.SimpleQueue()
+
+    def on_connect(client, userdata, flags, reason, properties):
+        log.info("broker: %s", reason)
+        client.subscribe(f"lab/{name}/receipt")
+
+    client.on_connect = on_connect
+    client.on_message = lambda c, u, message: receipts.put(message.payload)
     client.on_disconnect = lambda c, u, f, reason, p: log.warning("broker lost: %s", reason)
     client.connect_async(os.environ.get("MQTT_HOST", "broker"), 1883, keepalive=10)
     client.loop_start()
 
-    outbox = Outbox(lambda topic, message: client.publish(topic, json.dumps(message), qos=1))
+    outbox = Outbox(os.environ.get("OUTBOX_FILE", "/outbox/letters.db"),
+                    lambda topic, text: client.publish(topic, text))
+    if len(outbox):
+        log.info("found %d readings from before the restart", len(outbox))
     next_heartbeat = 0.0
     log.info("%s reads %s", name, ", ".join(item.id for item in mine))
     while True:
@@ -101,13 +88,21 @@ def main():
         clock_error = -120 if read_faults().get(name) == "clock" else 0
         if started >= next_heartbeat and client.is_connected():
             heartbeat = {"state": "online", "ts": time.time() + clock_error,
-                         "waiting": len(outbox.waiting)}
+                         "waiting": len(outbox)}
             client.publish(status_topic, json.dumps(heartbeat), qos=0, retain=True)
             next_heartbeat = started + HEARTBEAT_SECONDS
+        # First tear up the copies of everything that arrived safely.
+        while not receipts.empty():
+            try:
+                receipt = json.loads(receipts.get())
+                outbox.confirm(f"lab/{name}/{receipt['instrument']}", receipt["ts"])
+            except (ValueError, KeyError, TypeError) as error:
+                log.warning("skipped a broken receipt: %r", error)
         # Walk the round: ask every instrument one after the other.
         for item in mine:
             reading = {"ts": time.time() + clock_error, **read_instrument(item.host, item.port)}
-            outbox.send(f"lab/{name}/{item.id}", reading, client.is_connected())
+            outbox.store(f"lab/{name}/{item.id}", reading)
+        outbox.deliver(client.is_connected())
         # Sleep only for the time that is left, so the round starts every 2 seconds.
         alive()
         time.sleep(max(0.0, POLL_SECONDS - (time.monotonic() - started)))

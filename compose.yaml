@@ -29,12 +29,13 @@ services:
     environment:
       GATEWAY_NAME: gateway-a
       GATEWAY_PASSWORD: ${GATEWAY_A_PASSWORD:?copy .env.example to .env first}
-    volumes: [state:/state]
+    volumes: [state:/state, outbox-a:/outbox]
     networks: [field, it]
     depends_on: [instruments, broker]
 
   gateway-b:
     <<: *gateway
+    volumes: [state:/state, outbox-b:/outbox]
     environment:
       GATEWAY_NAME: gateway-b
       GATEWAY_PASSWORD: ${GATEWAY_B_PASSWORD:?copy .env.example to .env first}
@@ -120,5 +121,7 @@ networks:
 
 volumes:
   state:
+  outbox-a:
+  outbox-b:
   broker-data:
   db-data:
