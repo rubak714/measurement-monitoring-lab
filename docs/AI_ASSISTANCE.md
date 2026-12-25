@@ -5,7 +5,7 @@ This page separates what is mine, what is not, and what I still have to check.
 
 ## Who did what
 
-| Part | Rubaiya | AI assistance | Tested by | Reviewed by Rubaiya |
+| Part | Me | AI assistance | Tested by | Reviewed by me |
 |---|---|---|---|---|
 | Topic: connect IT infrastructure with measurement technology | chose it | an AI assistant suggested it | | yes, own choice |
 | Technology stack, 0 € budget, simulated data | chose it | an AI assistant suggested it | | yes, own choice |
@@ -30,5 +30,5 @@ described in [incident 4](incident-reports/04-bad-message-crash.md).
 
 ## Notes in the code
 
-The comments that start with "Rubaiya explains" are there because I want my projects to talk to the
-reader in simple words. Claude drafted them in my tone, like the other texts here.
+The comments use simple comparisons, like a night guard or a stopped clock, because I want my projects
+to talk to the reader in plain words. Claude drafted them in my voice, and the other texts here too.
