@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """The gateway: reads instruments over Modbus TCP and sends the readings on over MQTT.
 
 If the broker is away, the gateway keeps the readings and delivers them later.

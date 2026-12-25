@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """Is this service still working, or is it only still running?
 
 Every service touches a small file after each round of work. Docker looks at the age of the file.

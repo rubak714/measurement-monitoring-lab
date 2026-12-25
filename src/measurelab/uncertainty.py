@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """A small measurement uncertainty calculation, for learning.
 
 It follows the basic idea of the GUM (the international guide on uncertainty):

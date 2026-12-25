@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """Break the running lab on purpose and measure whether, and how fast, it notices.
 
 Run it from the main folder:  python scripts/drill.py

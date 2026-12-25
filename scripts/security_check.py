@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """Try to do forbidden things in the running lab, and make sure that they fail.
 
 Run it from the main folder:  python scripts/security_check.py

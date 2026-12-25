@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """Check every MQTT message before anybody works with it.
 
 A message comes from another machine, so it can contain anything. Before this file existed,

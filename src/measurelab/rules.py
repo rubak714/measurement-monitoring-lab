@@ -1,4 +1,4 @@
-# I set the idea and the direction. Claude, an AI assistant, wrote the code. (Rubaiya)
+# I set the idea and the direction. Claude, an AI assistant, wrote the code.
 """The thinking part: is this reading valid, and what is most likely broken?
 
 Nothing in this file touches the network or the database, so every rule is easy to test.
