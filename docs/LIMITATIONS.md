@@ -23,7 +23,7 @@
 |---|---|---|
 | Encrypted MQTT and database traffic | passwords and values can be read on the network | TLS certificates for the broker and the database |
 | Messages to people | an incident is only visible to somebody who looks | email or chat for severity `high` |
-| Cleaning up old data | about 260 000 new rows per day | keep raw data for some months, then only averages |
+| Cleaning up old data | about 260 000 new rows, or 36 MB, per day | keep raw data for some months, then only averages |
 | Backups on a schedule | `backup.py save` has to be started by hand | a nightly job and a copy on another disk |
 | A login per person | names in the equipment log are typed in, not proven | user accounts for the `lab` command |
 | Protection against changes | the owner of the database can edit readings | a table that only allows adding, with checksums |
