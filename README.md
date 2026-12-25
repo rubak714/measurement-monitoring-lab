@@ -5,6 +5,15 @@ measurement systems, finds the most likely cause, and leads a person through the
 Six simulated instruments, two gateways, MQTT, SQL and Grafana, on one computer and for 0 €.
 
 [![CI](https://github.com/rubak714/measurement-monitoring-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/measurement-monitoring-lab/actions/workflows/ci.yml)
+![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
+![MQTT with Mosquitto](https://img.shields.io/badge/MQTT-mosquitto-6D28D9?logo=eclipsemosquitto&logoColor=white)
+![Modbus TCP](https://img.shields.io/badge/modbus-TCP-D97706)
+![PostgreSQL 17](https://img.shields.io/badge/postgresql-17-4169E1?logo=postgresql&logoColor=white)
+![Grafana 13](https://img.shields.io/badge/grafana-13-F46800?logo=grafana&logoColor=white)
+![More than 70 tests pass](https://img.shields.io/badge/tests-70%2B%20passing-0aac23)
+![Simulated data](https://img.shields.io/badge/data-simulated-BE185D)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
 
 ![Dashboard of the running lab after several fault drills](docs/screenshots/dashboard.png)
 
