@@ -1,0 +1,3 @@
+#!/bin/sh
+# Linux and macOS: ./lab status
+exec docker compose exec laptop python -m measurelab.cli "$@"
